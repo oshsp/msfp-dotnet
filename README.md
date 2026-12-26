@@ -1,8 +1,8 @@
-<img src="https://raw.githubusercontent.com/msfp-io/msfp-dotnet/main/logo.png" alt="" width="128" align="right">
+<img src="https://raw.githubusercontent.com/oshsp/msfp-dotnet/main/logo.png" alt="" width="128" align="right">
 
 # msfp-dotnet
 
-The MSFP engine for .NET. [MSFP](https://github.com/msfp-io/msfp-spec), the
+The MSFP engine for .NET. [MSFP](https://github.com/oshsp/msfp-spec), the
 Media Server Federation Protocol, lets media servers share their libraries
 with each other: one server's people browse and play titles another server
 holds, through their own server. Two operators pair their servers by hand,
@@ -16,16 +16,16 @@ limits, and answers peers. Your server implements storage (or uses one of
 the two shipped stores) and hands the engine the requests peers send it;
 it writes none of the protocol itself.
 
-- The protocol: [msfp-io/msfp-spec](https://github.com/msfp-io/msfp-spec),
+- The protocol: [oshsp/msfp-spec](https://github.com/oshsp/msfp-spec),
   version 0 as revised by proposals 16, 17, 19 and 20 (from
   0.12.0-preview), still a draft until
-  version 1 ([spec/v0](https://github.com/msfp-io/msfp-spec/tree/main/spec/v0)).
+  version 1 ([spec/v0](https://github.com/oshsp/msfp-spec/tree/main/spec/v0)).
   0.9.0-preview and later speak it; 0.8.x-preview speaks the draft as
   revised by proposals 16 and 17 alone, which doesn't talk with it on
   every point, and 0.7.1-preview and before speak the draft before that,
   and servers on those don't pair with these.
 - The media language MSFP carries between servers:
-  [MSFP Media](https://github.com/msfp-io/msfp-media) version 0 (titles,
+  [MSFP Media](https://github.com/oshsp/msfp-media) version 0 (titles,
   copies, listing, playing, fetching), split out of MSFP by proposal 19.
   The language's rules (`Msfp.Protocol`'s keys, copies, `RefuseDelivery`,
   play's request and answer, refusals) cite it; the federation's
@@ -34,12 +34,12 @@ it writes none of the protocol itself.
   them too (`PlayReader` with `Capabilities`, `TitlesRequest.Read`); the
   engine itself only speaks MSFP.
   The [changelog](CHANGELOG.md) says what hosts change.
-- The engine's API in words: [api/](https://github.com/msfp-io/msfp-spec/tree/main/api)
+- The engine's API in words: [api/](https://github.com/oshsp/msfp-spec/tree/main/api)
   in the spec's repository, mainly
-  [engine.md](https://github.com/msfp-io/msfp-spec/blob/main/api/engine.md)
-  and [host.md](https://github.com/msfp-io/msfp-spec/blob/main/api/host.md).
+  [engine.md](https://github.com/oshsp/msfp-spec/blob/main/api/engine.md)
+  and [host.md](https://github.com/oshsp/msfp-spec/blob/main/api/host.md).
   This library follows the same design as the Go engine,
-  [msfp-go](https://github.com/msfp-io/msfp-go), in .NET's own style.
+  [msfp-go](https://github.com/oshsp/msfp-go), in .NET's own style.
 
 **Status: 0.13.0-preview**, published on NuGet as previews (`Msfp.Engine`,
 `Msfp.Protocol`, `Msfp.Describe`) as each version is tagged; before 1.0
@@ -406,16 +406,16 @@ dotnet test
 
 The engine's tests run whole servers against each other in one process,
 and once over real TLS. The example host passes msfp-spec's
-[conformance suite](https://github.com/msfp-io/msfp-spec/tree/main/conformance)
+[conformance suite](https://github.com/oshsp/msfp-spec/tree/main/conformance)
 as msfp-go's does, run with `--code2`, `--load` and `--end`, and
 `--group-code` for the groups checks; the checks a folder of films can't
 answer (a title in several libraries, preview sheets, PGS subtitles) are
 skipped. The test vectors under
 [tests/Msfp.Protocol.Tests/testdata](tests/Msfp.Protocol.Tests/testdata)
 come from the specs' `vectors/`, copied as they are: `testdata/msfp/v0/` is
-[msfp-spec's](https://github.com/msfp-io/msfp-spec/tree/main/vectors)
+[msfp-spec's](https://github.com/oshsp/msfp-spec/tree/main/vectors)
 `vectors/v0/` (MSFP's own cases), `testdata/media/v0/` is
-[msfp-media's](https://github.com/msfp-io/msfp-media/tree/main/vectors)
+[msfp-media's](https://github.com/oshsp/msfp-media/tree/main/vectors)
 `vectors/v0/` (MSFP Media's), and `testdata/test-draft-strict.json`
 msfp-spec's `vectors/history/test-draft-strict.json`. To refresh them, copy
 those files from checkouts of both and run the tests:

@@ -1,7 +1,7 @@
 # Publishes Msfp.Protocol, Msfp.Engine and Msfp.Describe on nuget.org when
 # a version tag is pushed (v0.1.0-preview, say). The tag must match <Version> in
 # Directory.Build.props. No key is stored: nuget.org's Trusted Publishing
-# gives this workflow a key for one hour (policy: msfp-io/msfp-dotnet,
+# gives this workflow a key for one hour (policy: oshsp/msfp-dotnet,
 # release.yml, environment release). The release environment can ask for
 # an approval before the push.
 name: Release

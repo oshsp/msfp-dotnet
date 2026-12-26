@@ -9,7 +9,7 @@
     <Authors>The MSFP contributors</Authors>
     <Copyright>Copyright (c) 2026 The MSFP contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/msfp-io/msfp-spec</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/oshsp/msfp-spec</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>logo.png</PackageIcon>
   </PropertyGroup>
