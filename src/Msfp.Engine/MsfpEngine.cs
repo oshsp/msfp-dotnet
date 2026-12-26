@@ -12,8 +12,8 @@ namespace Msfp;
 /// <see cref="HandleFederationAsync"/>, and call its actions from the
 /// operator's panel. It speaks MSFP version 0 as revised by proposals 16, 17
 /// and 19: still a draft, and one that doesn't pair with the draft before it
-/// (0.7.1-preview and before). MSFP carries MSFP Media version 0
-/// (https://github.com/oshsp/msfp-media), the language of titles, copies
+/// (0.7.1-preview and before). MSFP carries OMLP version 0
+/// (https://github.com/oshsp/omlp), the language of titles, copies
 /// and playbacks, between servers: the language's rules are cited as MSFP
 /// Media's (base, listing, playing, fetching, video, music), the
 /// federation's as MSFP's.
@@ -498,7 +498,7 @@ public sealed partial class MsfpEngine : IDisposable
 
     // What the engine itself does on an event, before the host is told: a
     // peer no longer paired, or suspended, ends its playbacks both ways
-    // (MSFP Media playing 5); one that can't be called is fetched from
+    // (OMLP playing 5); one that can't be called is fetched from
     // no more, and what was kept of its titles goes (MSFP core section 7.5); a
     // change of the parts on makes the next reading of our titles a whole one.
     private void React(MsfpEvent e)

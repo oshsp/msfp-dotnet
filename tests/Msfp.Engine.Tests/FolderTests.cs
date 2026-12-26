@@ -100,7 +100,7 @@ public sealed class FolderTests : IDisposable
         Assert.Equal(MsfpError.NotFound, (await Assert.ThrowsAsync<MsfpException>(async () => await f.DescribeAsync(Other, heat.Id, Ct))).Code);
     }
 
-    // A copy lists at most 64 subtitle tracks (MSFP Media video 3.2): of 70
+    // A copy lists at most 64 subtitle tracks (OMLP video 3.2): of 70
     // .vtt files beside a film, the first 64 by name.
     [Fact]
     public async Task SubtitlesCapped()

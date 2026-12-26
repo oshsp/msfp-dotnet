@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// Federation bodies are I-JSON (RFC 7493), read as MSFP Media base 2.2 says,
+/// Federation bodies are I-JSON (RFC 7493), read as OMLP base 2.2 says,
 /// both ways: the requests peers send here and the answers they give.
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace Msfp.Protocol;
 /// deeper than level 64 (its object at level 0); it holds no number past
 /// the range of an IEEE 754 double; it is an object. Member names match exactly: "State" is an
 /// unknown member, ignored, never "state".</para>
-/// <para>null is never a valid value (MSFP Media base 2.2). A request that
+/// <para>null is never a valid value (OMLP base 2.2). A request that
 /// holds one in a member its reader knows is refused
 /// (<see cref="ReadRequest"/>); unknown members are ignored whatever they
 /// hold. In an answer, null at its top fails the whole answer, and inside
@@ -30,7 +30,7 @@ public static class StrictJson
     public const long MaxInteger = 9_007_199_254_740_991;
 
     /// <summary>
-    /// How deeply a body may nest (MSFP Media base 2.2): the body's object at
+    /// How deeply a body may nest (OMLP base 2.2): the body's object at
     /// level 0, a member's value or an array's entry one level deeper than
     /// what holds it; a value at level 65 is refused.
     /// </summary>
@@ -216,7 +216,7 @@ public static class StrictJson
     }
 
     // Whether the number at the reader is within an IEEE 754 double's range
-    // (MSFP Media base 2.2): one whose magnitude rounds above the largest
+    // (OMLP base 2.2): one whose magnitude rounds above the largest
     // double is refused; one too small for a double counts as 0, and
     // precision is no reason to refuse.
     private static bool InDoubleRange(ref Utf8JsonReader reader)
@@ -231,7 +231,7 @@ public static class StrictJson
     }
 
     /// <summary>
-    /// Whether a JSON number's text is an integer as MSFP Media base 2.2
+    /// Whether a JSON number's text is an integer as OMLP base 2.2
     /// says: no fraction, no exponent, no leading zero, not -0, within
     /// ±(2^53 − 1).
     /// </summary>
@@ -422,7 +422,7 @@ public static class StrictJson
 /// Typed members of a body read by <see cref="StrictJson"/>: each returns
 /// null when the member is absent, and throws <see cref="ProtocolException"/>
 /// (<see cref="ProtocolError.Json"/>) when it holds a value of the wrong
-/// type (MSFP Media base 2.2).
+/// type (OMLP base 2.2).
 /// </summary>
 public static class JsonMembers
 {
@@ -430,7 +430,7 @@ public static class JsonMembers
     public static string? GetString(this JsonObject obj, string name) =>
         obj.TryGetPropertyValue(name, out var v) && v is not null ? AsString(v) ?? throw StrictJson.Bad() : null;
 
-    /// <summary>An integer member (MSFP Media base 2.2's form).</summary>
+    /// <summary>An integer member (OMLP base 2.2's form).</summary>
     public static long? GetInteger(this JsonObject obj, string name) =>
         obj.TryGetPropertyValue(name, out var v) && v is not null ? AsInteger(v) ?? throw StrictJson.Bad() : null;
 
@@ -477,7 +477,7 @@ public static class JsonMembers
     public static string? AsString(JsonNode? node) =>
         node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
 
-    /// <summary>A node as an integer of MSFP Media base 2.2's form, or null when it is anything else.</summary>
+    /// <summary>A node as an integer of OMLP base 2.2's form, or null when it is anything else.</summary>
     public static long? AsInteger(JsonNode? node)
     {
         if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.Number)

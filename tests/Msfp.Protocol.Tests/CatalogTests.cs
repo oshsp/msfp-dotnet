@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace Msfp.Protocol.Tests;
 
 /// <summary>
-/// wire/catalog_test.go and names_test.go: MSFP Media's listing.json
+/// wire/catalog_test.go and names_test.go: OMLP's listing.json
 /// titlePages, opaqueKeyParts and localImages, a local title's description, the one
 /// language-tag rule, and the names lists.
 /// </summary>
@@ -220,7 +220,7 @@ public class CatalogTests
         TestVectors.NoFailures(failures, cases.Count, "base.json languageCodes as valid tags");
     }
 
-    // The token of MSFP Media base 3, and the open values a fact keeps.
+    // The token of OMLP base 3, and the open values a fact keeps.
     [Fact]
     public void Tokens()
     {

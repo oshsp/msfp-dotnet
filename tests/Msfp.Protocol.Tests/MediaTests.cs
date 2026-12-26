@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol.Tests;
 
-/// <summary>wire/media_test.go: playlists, and the hls, names and relayTypes cases of fetching.json (MSFP Media), with the scan names of media.json (MSFP).</summary>
+/// <summary>wire/media_test.go: playlists, and the hls, names and relayTypes cases of fetching.json (OMLP), with the scan names of media.json (MSFP).</summary>
 public class MediaTests
 {
     // The playback of the hls vectors: audio tracks a1 to a40.
@@ -43,7 +43,7 @@ public class MediaTests
         return error is not null && error.Contains(want + ":", StringComparison.Ordinal);
     }
 
-    // The names an owning server serves under a ticket (MSFP Media fetching 1,
+    // The names an owning server serves under a ticket (OMLP fetching 1,
     // fetching.json's names; and the scan ticket, MSFP media 4.2, MSFP's
     // media.json names).
     [Fact]
@@ -76,7 +76,7 @@ public class MediaTests
         TestVectors.NoFailures(failures, cases.Count, "fetching.json and media.json names");
     }
 
-    // The media type a viewer's server relays (MSFP Media fetching 3).
+    // The media type a viewer's server relays (OMLP fetching 3).
     [Fact]
     public void RelayTypeVectors()
     {

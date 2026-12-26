@@ -39,7 +39,7 @@ internal sealed record EntryServed(string Protocol, long Size, string Etag, stri
 
 /// <summary>
 /// A playback ended lately: whose, why, when; for a download, what its late
-/// reports need (MSFP Media playing 6).
+/// reports need (OMLP playing 6).
 /// </summary>
 internal sealed record EndedPlay(string Peer, EndReason Reason, DateTimeOffset At, string Purpose, string Title,
     IReadOnlyList<string> Queue, string Handle, DateTimeOffset PlayedAt)
@@ -129,12 +129,12 @@ internal sealed class LivePlayback
 
     public int ScanReads { get; set; }
 
-    /// <summary>The playlists served, by entry/name: served the same again (MSFP Media fetching 3.1).</summary>
+    /// <summary>The playlists served, by entry/name: served the same again (OMLP fetching 3.1).</summary>
     public Dictionary<string, byte[]> Playlists { get; } = new(StringComparer.Ordinal);
 
     public int PlaylistBytes { get; set; }
 
-    /// <summary>entry/name: the names its playlists gave, the only ones served (MSFP Media fetching 1).</summary>
+    /// <summary>entry/name: the names its playlists gave, the only ones served (OMLP fetching 1).</summary>
     public HashSet<string> Names { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Its own stream's facts, for its master playlist.</summary>
@@ -317,7 +317,7 @@ internal sealed record OfferedCopy(string Handle, Copy Copy, string Lyrics = "")
 }
 
 /// <summary>
-/// Paces a download's bytes at its speed cap (MSFP Media playing 6, MSFP
+/// Paces a download's bytes at its speed cap (OMLP playing 6, MSFP
 /// Media fetching 4.3): over any 10 seconds, never more than the cap allows, all
 /// its fetches together; it slows the body, never refuses. It lets a
 /// second's worth through at once and refills at nine tenths of the cap, so
@@ -352,8 +352,8 @@ internal sealed class Pacer(int kbps, TimeProvider time)
     }
 }
 
-// Playback, on the owning side (MSFP Media playing, MSFP playback sections 2
-// to 8, MSFP Media video 5, MSFP Media music 5): play, progress and stop from peers, the
+// Playback, on the owning side (OMLP playing, MSFP playback sections 2
+// to 8, OMLP video 5, OMLP music 5): play, progress and stop from peers, the
 // choice of the copy and the tracks among the title's copies as the catalog
 // sends them, the delivery and the purpose (a play, a download, a scan),
 // the pool's limits counted in one step with the host's start (Admit), the
@@ -363,7 +363,7 @@ internal sealed class Pacer(int kbps, TimeProvider time)
 // reports (Downloads.cs).
 public sealed partial class MsfpEngine
 {
-    // Times of a playback (MSFP Media playing 5): expired playbacks are
+    // Times of a playback (OMLP playing 5): expired playbacks are
     // looked for every 30 seconds; why one ended is kept an hour (a
     // download's for its late reports); the host's Stop and Progress made in
     // the background get 30 seconds.
@@ -485,7 +485,7 @@ public sealed partial class MsfpEngine
     }
 
     // A copy's version ID toward a peer: a keyed MAC of its handle under the
-    // IDs secret, which tells the peer nothing of it (MSFP Media listing 2.1),
+    // IDs secret, which tells the peer nothing of it (OMLP listing 2.1),
     // stable as long as the handle is. Its form is Overfin's from before the
     // engine ("ver_", then the first 16 bytes of HMAC-SHA-256 over "version",
     // the peer's ID and the handle, a line feed between each, base64url).
@@ -496,7 +496,7 @@ public sealed partial class MsfpEngine
     }
 
     // The copies of exactly that title the peer may play here, as the
-    // catalog sends them to it (MSFP Media playing 2.2, step 3; MSFP
+    // catalog sends them to it (OMLP playing 2.2, step 3; MSFP
     // Media video 3.7: in the host's order of preference), and the host's libraries holding it among those
     // offered; none when the title isn't sent to the peer.
     private async Task<(List<OfferedCopy> Copies, List<string> Libraries)> OfferedCopiesAsync(PeerRecord p, string key, CancellationToken ct)
@@ -572,7 +572,7 @@ public sealed partial class MsfpEngine
     }
 
     // A track's copy as a copy with no video, its one audio track a0, the
-    // file's default (MSFP Media music 5).
+    // file's default (OMLP music 5).
     internal static Copy AsCopy(MusicCopy c) => new(c.Id, c.DurationMs, c.MediaType, c.Size, c.Etag,
     [
         new CopyAudio("a0", c.Codec)
@@ -582,8 +582,8 @@ public sealed partial class MsfpEngine
         },
     ]);
 
-    // How a subtitle track of format is served apart (MSFP Media video 5.3):
-    // the form MSFP Media video 5.4's table gives a listed format, else the one
+    // How a subtitle track of format is served apart (OMLP video 5.3):
+    // the form OMLP video 5.4's table gives a listed format, else the one
     // the host says (form), else none; none either when the host says it
     // can't.
     private static SubtitleServed ServedAs(string id, string format, string? form, bool notApart)
@@ -621,7 +621,7 @@ public sealed partial class MsfpEngine
 
     private static long? NonZero(long n) => n != 0 ? n : null;
 
-    // Plays a paired peer's title here (MSFP Media playing 2.2), in its steps.
+    // Plays a paired peer's title here (OMLP playing 2.2), in its steps.
     private async Task<Answer> PlayAsync(CallRequest req, CancellationToken ct)
     {
         var p = req.Peer;
@@ -665,12 +665,12 @@ public sealed partial class MsfpEngine
 
         if (!video && @in.Transcode is { } tt)
         {
-            // Members of another content part are ignored (MSFP Media playing 2.4).
+            // Members of another content part are ignored (OMLP playing 2.4).
             @in = @in with { Transcode = tt with { BurnSubtitle = "" } };
         }
 
         // The playback it replaces, if it names a live one of this peer's:
-        // the limits count both as one (MSFP Media playing 2.2, step 8; MSFP
+        // the limits count both as one (OMLP playing 2.2, step 8; MSFP
         // playback section 6). Any other replaces is ignored.
         var old = Replaced(p.Id, @in.Replaces);
 
@@ -796,7 +796,7 @@ public sealed partial class MsfpEngine
 
             // The copy its versionId names, else the track's first: a
             // versionId of any form naming none of them plays the first
-            // (MSFP Media music 5.2, as play's versionId: playing 2.6). A
+            // (OMLP music 5.2, as play's versionId: playing 2.6). A
             // track with no copy offered is left out.
             var c = qc.FirstOrDefault(x => x.Id == ask.VersionId) ?? qc.FirstOrDefault();
             if (c is null || Serve(er, c.Copy, Playback.ChooseAudio(c.Copy, ""), kbps, enc) is not ({ } s, null))
@@ -811,7 +811,7 @@ public sealed partial class MsfpEngine
 
         // The method admitted: a transcode whose video and audio are both
         // copied takes no transcode; a queue with a track converted takes one
-        // (MSFP Media playing 2.6, MSFP Media music 5.2).
+        // (OMLP playing 2.6, OMLP music 5.2).
         var takes = served!.Transcodes;
         string Counted(string method) => method switch
         {
@@ -920,7 +920,7 @@ public sealed partial class MsfpEngine
         }
 
         // 9. The answer: the ticket, and what the catalog can't know
-        // (MSFP Media playing 2.3); the viewer's server builds every URL.
+        // (OMLP playing 2.3); the viewer's server builds every URL.
         var hls = started.Protocol == Playback.ProtocolHls;
         var subtitles = new List<ServedSubtitle>();
         foreach (var t in chosen.Copy.SubtitleTracks)
@@ -937,7 +937,7 @@ public sealed partial class MsfpEngine
             .String("method", started.Method).String("etag", chosen.Copy.ETag).Integer("positionMs", started.PositionMs)
             .String("versionId", chosen.Id).String("audioTrack", Nonempty(audio))
             // Asked for, never refused: the answer says whether the host made
-            // them (MSFP Media playing 2.3), false when it made none.
+            // them (OMLP playing 2.3), false when it made none.
             .Bool("audioRenditions", @in.AudioRenditions && hls ? started.AudioRenditions : null)
             .Integer("maxBitrateKbps", purpose == Playback.PurposePlay ? kbps : null)
             .Integer("scanBytes", purpose == Playback.PurposeScan ? pb.ScanCap : null)
@@ -948,7 +948,7 @@ public sealed partial class MsfpEngine
             .Integer("progressSeconds", _cfg.ProgressSeconds));
         if (old is not null)
         {
-            // Answered 200: the playback it replaces ends now (MSFP Media
+            // Answered 200: the playback it replaces ends now (OMLP
             // playing 2.3).
             EndPlayback(old, EndReason.Replaced);
         }
@@ -1041,7 +1041,7 @@ public sealed partial class MsfpEngine
     }
 
     // Makes a started playback live: its ID and its ticket, 128 bits and 256
-    // bits of randomness, the ticket kept by its hash only (MSFP Media fetching 1).
+    // bits of randomness, the ticket kept by its hash only (OMLP fetching 1).
     // It gives the ticket's text, for the answer only.
     private (LivePlayback? Playback, string Ticket) Register(PeerRecord p, Protocol.PlayRequest @in, IReadOnlyList<QueueAsk> queue,
         List<string> libs, OfferedCopy c, CopyInfo info, string audio, Served served, Started s, CountSlot slot,
@@ -1075,7 +1075,7 @@ public sealed partial class MsfpEngine
 
         if (!audioOnly && @in.Purpose != Playback.PurposeScan)
         {
-            // A playback's ticket opens its copy's sheets (MSFP Media video 5.5);
+            // A playback's ticket opens its copy's sheets (OMLP video 5.5);
             // a download's opens none. The layout left only with a
             // SheetEncoder (SendCopy).
             if (c.Copy.PreviewLayout is { } t && @in.Purpose == Playback.PurposePlay && _cfg.SheetEncoder is not null)
@@ -1119,7 +1119,7 @@ public sealed partial class MsfpEngine
     }
 
     // The stream root of the address the request was signed for: the former
-    // one during a move, for a peer still on it (MSFP Media fetching 1, MSFP
+    // one during a move, for a peer still on it (OMLP fetching 1, MSFP
     // core section 13.1, step 5).
     private string StreamBase(CallRequest req)
     {
@@ -1142,7 +1142,7 @@ public sealed partial class MsfpEngine
                 case MsfpError.TargetRefused:
                     return Answer.Refuse(ProblemType.Target);
                 case MsfpError.Unreachable:
-                    // The host can't reach the media now (MSFP Media base 4).
+                    // The host can't reach the media now (OMLP base 4).
                     return Answer.Refuse(ProblemType.Unreachable);
                 case MsfpError.StreamLimitReached:
                     return Answer.Refuse(ProblemType.StreamLimit);
@@ -1306,7 +1306,7 @@ public sealed partial class MsfpEngine
     // Ends a live playback whose ending is due, noticed at its use rather
     // than by the sweep: the next request after the ending gets its
     // refusal, even when the ending was noticed only then, and a progress
-    // doesn't revive it (MSFP Media playing 5). True when it ended.
+    // doesn't revive it (OMLP playing 5). True when it ended.
     private bool EndIfDue(LivePlayback pb)
     {
         EndReason? why = null;
@@ -1366,7 +1366,7 @@ public sealed partial class MsfpEngine
         }
     }
 
-    // Answers a peer's progress or stop (MSFP Media playing 3, 4 and 6): read
+    // Answers a peer's progress or stop (OMLP playing 3, 4 and 6): read
     // as MSFP reads it, applied to the playback's state, kept reports passed
     // on to the host; a stop ends a live playback.
     private async Task<Answer> ReportAsync(CallRequest req, string call, CancellationToken ct)
@@ -1470,10 +1470,10 @@ public sealed partial class MsfpEngine
         return Answer.Ok("{}"u8.ToArray());
     }
 
-    // A peer telling that a playback is still watched (MSFP Media playing 3).
+    // A peer telling that a playback is still watched (OMLP playing 3).
     private Task<Answer> ProgressAsync(CallRequest req, CancellationToken ct) => ReportAsync(req, Playback.CallProgress, ct);
 
-    // A peer telling that a playback is over (MSFP Media playing 4): 200
+    // A peer telling that a playback is over (OMLP playing 4): 200
     // whether or not it was live; another pairing's changes nothing.
     private Task<Answer> StopAsync(CallRequest req, CancellationToken ct) => ReportAsync(req, Playback.CallStop, ct);
 
@@ -1523,7 +1523,7 @@ public sealed partial class MsfpEngine
     }
 
     // Whether a peer may still use a playback here: paired, not suspended,
-    // its title's library still offered (MSFP Media fetching 4.2). Read from storage
+    // its title's library still offered (OMLP fetching 4.2). Read from storage
     // at each media request, so an ending noticed only then still stops the
     // ticket.
     private async Task<bool> PlayAllowedAsync(LivePlayback pb, CancellationToken ct)

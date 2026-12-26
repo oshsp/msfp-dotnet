@@ -9,7 +9,7 @@ public sealed class PlatformTests
 {
     private const string Film = "movie/tmdb/949";
 
-    // A copy of several files is never served as file (MSFP Media fetching 1):
+    // A copy of several files is never served as file (OMLP fetching 1):
     // the host is told its parts, and a file start for it is refused.
     [Fact]
     public async Task SeveralPartsNeverFile()
@@ -57,7 +57,7 @@ public sealed class PlatformTests
         Assert.Equal(["en", "fr"], kept.AudioLanguages());
         Assert.Equal(["de", "fr-CA"], kept.SubtitleLanguages());
         var pb = await s.B.Engine.PlayAsync(s.OnB, new PlayRequest { Title = Film, AudioTrack = "a1" });
-        // The first copy, the track named (MSFP Media playing 2.6).
+        // The first copy, the track named (OMLP playing 2.6).
         Assert.Equal(Film + "#0", h.Starts()[0].Copy);
         Assert.Equal(("a1", "fr"), (pb.AudioTrack, kept.Copies![0].AudioTracks[1].Language));
         Assert.Equal(("de", "fr-CA"), (kept.Copies[0].SubtitleTracks[0].Language, kept.Copies[0].SubtitleTracks[1].Language));

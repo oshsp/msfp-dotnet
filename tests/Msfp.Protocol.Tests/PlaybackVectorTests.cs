@@ -7,7 +7,7 @@ namespace Msfp.Protocol.Tests;
 
 /// <summary>
 /// The playback vectors, every array, as wire/playback_vectors_test.go runs
-/// them: MSFP Media's playing.json (msfp-media's vectors/v0), the language's
+/// them: OMLP's playing.json (omlp's vectors/v0), the language's
 /// cases under any carrier, and MSFP's playback.json (msfp-spec's vectors/v0),
 /// what MSFP decides as its carrier (the purpose scan, the refusal of a
 /// capability list, limits). Each file has its own context.
@@ -17,7 +17,7 @@ public partial class PlaybackVectorTests
     private const string Media = "media/v0/playing.json";
     private const string Carrier = "msfp/v0/playback.json";
 
-    // Title keys as the vectors write them (MSFP Media video 4, MSFP
+    // Title keys as the vectors write them (OMLP video 4, MSFP
     // Media music 2), the kinds play takes, local schemes and extras included.
     private const string PbId = "[1-9][0-9]{0,9}";
     private const string PbOpaque = "[A-Za-z0-9_-]{1,64}";
@@ -205,7 +205,7 @@ public partial class PlaybackVectorTests
                 throw busy;
             }
 
-            // MSFP Media's words (playing.json): the carrier's transcodes and
+            // OMLP's words (playing.json): the carrier's transcodes and
             // the source's budget, the budget alone for a download.
             transcodes = r.Purpose == Playback.PurposeDownload ? "source" : "carrier and source";
         }
@@ -310,7 +310,7 @@ public partial class PlaybackVectorTests
         Assert.Equal(0, N(carrier, "replaces") + N(carrier, "baseline") + N(carrier, "queueEntries") + N(carrier, "downloads") +
             N(carrier, "reports") + N(carrier, "restarts") + N(carrier, "refusals"));
 
-        // MSFP Media leaves the refusal over a carrier's limits to the
+        // OMLP leaves the refusal over a carrier's limits to the
         // carrier: the cases name it, and it is MSFP's.
         var lr = Context(Media)["limitRefusal"]!.AsObject();
         Assert.Equal((409, Playback.ProblemStreamLimit), (lr["status"]!.GetValue<int>(), lr.Str("type")));
@@ -404,7 +404,7 @@ public partial class PlaybackVectorTests
         .Integer("fontCount", a.FontCount).Strings("urls", a.Urls(root)).Bool("readTitleAgain", a.ReadTitleAgain)
         .Integer("progressSeconds", a.ProgressSeconds));
 
-    // The caller's reading of a play refusal (MSFP Media playing 2.5, base 4).
+    // The caller's reading of a play refusal (OMLP playing 2.5, base 4).
     [Fact]
     public void Refusals()
     {

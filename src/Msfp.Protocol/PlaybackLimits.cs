@@ -4,7 +4,7 @@ namespace Msfp.Protocol;
 
 // The limits a libraries answer sends (MSFP playback section 5, MSFP
 // Media music 5.1): what a caller keeps of them, and how an owning server
-// counts a play against them (MSFP Media playing 2.2 and 6, MSFP playback
+// counts a play against them (OMLP playing 2.2 and 6, MSFP playback
 // sections 6 and 8).
 public static partial class Playback
 {
@@ -23,13 +23,13 @@ public static partial class Playback
     /// <summary>The top of scansPerDay.</summary>
     public const int MaxScansPerDay = 1_000_000;
 
-    /// <summary>The least progressSeconds a play answer gives (MSFP Media playing 3).</summary>
+    /// <summary>The least progressSeconds a play answer gives (OMLP playing 3).</summary>
     public const int MinProgressSeconds = 45;
 
-    /// <summary>The most progressSeconds a play answer gives (MSFP Media playing 3).</summary>
+    /// <summary>The most progressSeconds a play answer gives (OMLP playing 3).</summary>
     public const int MaxProgressSeconds = 120;
 
-    /// <summary>The interval of progress when a play answer gives none, or one out of range (MSFP Media playing 3).</summary>
+    /// <summary>The interval of progress when a play answer gives none, or one out of range (OMLP playing 3).</summary>
     public const int DefaultProgressSeconds = 60;
 
     /// <summary>
@@ -40,7 +40,7 @@ public static partial class Playback
 
     /// <summary>
     /// The interval of a playback whose answer gave
-    /// <paramref name="progressSeconds"/> (MSFP Media playing 3): that many
+    /// <paramref name="progressSeconds"/> (OMLP playing 3): that many
     /// seconds, <see cref="DefaultProgressSeconds"/> when it is out of 45 to
     /// 120 (or 0, absent).
     /// </summary>
@@ -49,13 +49,13 @@ public static partial class Playback
 
     /// <summary>
     /// The idle limit of a playback whose answer gave
-    /// <paramref name="progressSeconds"/> (MSFP Media playing 3 and 5): twice
+    /// <paramref name="progressSeconds"/> (OMLP playing 3 and 5): twice
     /// its interval. A play or a scan with neither a progress nor a media
     /// request for that long ends; never a download.
     /// </summary>
     public static TimeSpan IdleLimit(int progressSeconds) => 2 * ProgressInterval(progressSeconds);
 
-    /// <summary>A download ends that long after its play was answered (MSFP Media playing 6).</summary>
+    /// <summary>A download ends that long after its play was answered (OMLP playing 6).</summary>
     public static readonly TimeSpan DownloadLife = TimeSpan.FromHours(24);
 
     /// <summary>A scan ends that long after its play was answered (MSFP playback section 8).</summary>
@@ -190,7 +190,7 @@ public static partial class Playback
 }
 
 /// <summary>
-/// The limits object (MSFP playback section 5, MSFP Media music 5.1): playbacks of
+/// The limits object (MSFP playback section 5, OMLP music 5.1): playbacks of
 /// purpose play at once, of them transcoded, a bitrate cap (0: none);
 /// downloads at once, a day, their speed cap (0: none); scans a day; with
 /// music, audio playbacks apart. The bytes one scan reads aren't a limit:
@@ -257,7 +257,7 @@ public sealed record PlaybackLimits
     private static PlayRefusal StreamLimit(string why) => new(409, Playback.ProblemStreamLimit, why);
 
     /// <summary>
-    /// Step 2 of MSFP Media playing 2.2: a 409 stream-limit-reached when the
+    /// Step 2 of OMLP playing 2.2: a 409 stream-limit-reached when the
     /// limit of the purpose is 0 (streams for play, downloads for download,
     /// scansPerDay for scan); null otherwise.
     /// </summary>
@@ -270,7 +270,7 @@ public sealed record PlaybackLimits
     };
 
     /// <summary>
-    /// Step 5 of MSFP Media playing 2.2: a 409 stream-limit-reached when the
+    /// Step 5 of OMLP playing 2.2: a 409 stream-limit-reached when the
     /// limits of the purpose are used: for play, the streams all in use; for
     /// download, the downloads all in use or downloadsPerDay reached (0: no
     /// daily cap); for scan, scansPerDay reached. A download or a scan never
@@ -338,7 +338,7 @@ public sealed record KeptLimits
     /// <summary>Whether audioTranscodes was sent, in range.</summary>
     public bool HasAudioTranscodes { get; init; }
 
-    /// <summary>Whether the caller shows Download for the peer's titles: downloads above 0 (MSFP Media playing 6).</summary>
+    /// <summary>Whether the caller shows Download for the peer's titles: downloads above 0 (OMLP playing 6).</summary>
     public bool OffersDownloads => Limits.Downloads > 0;
 
     /// <summary>Whether the caller asks the peer for scans: scansPerDay above 0 (MSFP playback section 8).</summary>
@@ -373,7 +373,7 @@ public readonly record struct LimitUse
 
     /// <summary>
     /// The use with a live playback of <paramref name="purpose"/> counted as
-    /// ended: the one a play replaces (MSFP Media playing 2.2, step 8; MSFP
+    /// ended: the one a play replaces (OMLP playing 2.2, step 8; MSFP
     /// playback section 6). A play frees its stream, and when it holds one
     /// (<paramref name="transcode"/>) its transcode, the pairing's and the
     /// server's; a download frees a download, never the day's count; a scan

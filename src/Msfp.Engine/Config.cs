@@ -138,7 +138,7 @@ public sealed record MsfpConfig
     public IMedia? Media { get; init; }
 
     /// <summary>
-    /// Re-encodes relayed preview sheets (MSFP Media video 7). .NET has no
+    /// Re-encodes relayed preview sheets (OMLP video 7). .NET has no
     /// JPEG codec, so there is no default (Go's is JPEGSheets): without one,
     /// this server's copies leave without their previewLayout (it serves no
     /// sheet it can't re-encode), and peers' sheets aren't fetched
@@ -151,7 +151,7 @@ public sealed record MsfpConfig
     public int MaxBitrateKbps { get; init; }
 
     /// <summary>
-    /// What <see cref="Playback"/> makes (MSFP Media playing 2.7): the
+    /// What <see cref="Playback"/> makes (OMLP playing 2.7): the
     /// codecs it encodes, registry tokens (h264, hevc, av1; aac, ac3, eac3,
     /// opus…), the ranges it makes (sdr, keep), and the codecs each HLS
     /// segment format carries (mp2t, mp4). A peer's transcode to another
@@ -163,13 +163,13 @@ public sealed record MsfpConfig
 
     /// <summary>
     /// Ends a peer's playback here that lasts longer; 24 hours by default
-    /// (MSFP Media playing 5).
+    /// (OMLP playing 5).
     /// </summary>
     public TimeSpan LongestPlayback { get; init; }
 
     /// <summary>
     /// How often peers are asked to report progress of their playbacks here,
-    /// in seconds, 45 to 120, sent in play's answer (MSFP Media playing 2.3
+    /// in seconds, 45 to 120, sent in play's answer (OMLP playing 2.3
     /// and 3); 60 by default, and for a value out of range. A playback with
     /// neither a progress nor a media request for twice that long ends (its
     /// idle limit; never a download's).
@@ -178,14 +178,14 @@ public sealed record MsfpConfig
 
     /// <summary>
     /// How often peers' catalogs are read; 30 minutes by default, the most
-    /// often MSFP Media listing 3.2 suggests.
+    /// often OMLP listing 3.2 suggests.
     /// </summary>
     public TimeSpan SyncEvery { get; init; }
 
     /// <summary>
     /// Bounds the titles kept of each peer: a reading that would keep more
     /// fails, and the next one is whole. 1,000,000 by default and at most
-    /// (MSFP Media listing 2.2). What is kept is counted with a store whose
+    /// (OMLP listing 2.2). What is kept is counted with a store whose
     /// transactions implement <see cref="IReadingTx"/>; with another, a
     /// reading's own titles only.
     /// </summary>

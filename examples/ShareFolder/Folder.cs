@@ -289,7 +289,7 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
         return new TitlePage(titles, more);
     }
 
-    /// <summary>A local film's or series' image (MSFP Media listing 4.4).</summary>
+    /// <summary>A local film's or series' image (OMLP listing 4.4).</summary>
     public async ValueTask<byte[]> ImageAsync(string key, CancellationToken ct) =>
         Scan().TryGetValue(key, out var it) && it.Image.Length > 0
             ? await File.ReadAllBytesAsync(it.Image, ct)
@@ -325,7 +325,7 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
         {
             Id = rel,
             Size = info.Length,
-            // A copy lists at most 64 subtitle tracks (MSFP Media video 3.2):
+            // A copy lists at most 64 subtitle tracks (OMLP video 3.2):
             // the file's own first.
             SubtitleTracks = [.. c.SubtitleTracks.Concat(external).Take(Copies.MaxSubtitleTracks)],
             PreviewLayout = Previews(path),
@@ -372,7 +372,7 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
 
     /// <summary>
     /// Tells what the catalog doesn't: no fonts; every .vtt file is served
-    /// apart (as text: MSFP Media video 5.4), the subtitle tracks inside the file
+    /// apart (as text: OMLP video 5.4), the subtitle tracks inside the file
     /// aren't (they play with the file as it is).
     /// </summary>
     public async ValueTask<CopyInfo> DescribeAsync(PeerRef peer, string copy, CancellationToken ct)
@@ -422,7 +422,7 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
                 var segments = hls && Directory.EnumerateFiles(hlsDir, "*.ts").Any() ? "mp2t" : "mp4";
                 (method, protocol) = hls && request.Served.Segments == segments ? ("remux", "hls") : throw new MsfpException(MsfpError.DeliveryRefused);
                 break;
-            // The baseline is in MPEG-TS segments (MSFP Media playing 2.7):
+            // The baseline is in MPEG-TS segments (OMLP playing 2.7):
             // made by ffmpeg unless the HLS copy is of .ts segments.
             case "" when request.Served.Method == Playback.MethodTranscode || !hls || !Directory.EnumerateFiles(hlsDir, "*.ts").Any():
                 return BaselineAsync(request, path, ct);

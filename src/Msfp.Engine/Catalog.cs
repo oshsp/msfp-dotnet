@@ -6,16 +6,16 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// The catalog, on the owning side (MSFP Media listing 2 and 3): what
+// The catalog, on the owning side (OMLP listing 2 and 3): what
 // this server offers each peer, the libraries and titles calls, and the
 // change log of its own titles, kept by the host (IChangeLog) or by the
 // engine from snapshots (IOwnLogTx).
 public sealed partial class MsfpEngine
 {
-    /// <summary>How many keys a titles page holds at most (MSFP Media listing 3.1).</summary>
+    /// <summary>How many keys a titles page holds at most (OMLP listing 3.1).</summary>
     internal const int TitlesPage = 5000;
 
-    /// <summary>How long the engine keeps its own change log (MSFP Media listing 3.2: at least 30 days).</summary>
+    /// <summary>How long the engine keeps its own change log (OMLP listing 3.2: at least 30 days).</summary>
     internal static readonly TimeSpan ChangesKept = TimeSpan.FromDays(30);
 
     internal const string CallLibraries = "libraries";
@@ -48,7 +48,7 @@ public sealed partial class MsfpEngine
         _cfg.Catalog is null ? [] : await _cfg.Catalog.LibrariesAsync(ct).ConfigureAwait(false);
 
     // Gives each host library its public ID, made when it is first offered:
-    // 96 random bits, never reused (MSFP Media listing 2.1).
+    // 96 random bits, never reused (OMLP listing 2.1).
     private async ValueTask<Dictionary<string, string>> PublicIdsAsync(IStoreTx tx, IEnumerable<string> hostIds)
     {
         var ids = new Dictionary<string, string>(await tx.LibraryIdsAsync().ConfigureAwait(false), StringComparer.Ordinal);
@@ -173,7 +173,7 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// An opaque part of a title key the host may use for one of its titles
-    /// (MSFP Media listing 4.2): the identifier of a local title, or an
+    /// (OMLP listing 4.2): the identifier of a local title, or an
     /// extra's part after x/, made from the host's own identifier of it (its
     /// media server's item ID, say) as a keyed MAC under this server's IDs
     /// secret: 22 characters of base64url, stable as long as id is, and never
@@ -329,7 +329,7 @@ public sealed partial class MsfpEngine
 
     // The change number from which a peer's readings know of a change of
     // what it sees (its offers, the parts on), set as its OffersSeq inside
-    // the change's transaction (MSFP Media listing 3.2). With the engine's own
+    // the change's transaction (OMLP listing 3.2). With the engine's own
     // log, a number of its own; with the host's, one above every number
     // given out, and above the host's now (mark, read before the
     // transaction): until the host's log moves past it, readings are whole.
@@ -506,13 +506,13 @@ public sealed partial class MsfpEngine
         var playback = On(p, Versions.PartPlayback);
         var music = On(p, Versions.PartMusic);
         return Answer.Ok(JsonOut.Object(o => o.String("name", Name())
-            // A library carries no kind (MSFP Media listing 2): its titles' keys
+            // A library carries no kind (OMLP listing 2): its titles' keys
             // say what it holds.
             .Objects("libraries", offered, (w, l) => w.String("id", ids[l.Id]).String("name", Music.CleanText(l.Name ?? "", MaxLibraryName)))
             .Object("limits", playback ? w => WriteLimits(w, Generous(p), music) : null)));
     }
 
-    // A limits object as sent (MSFP playback section 5, MSFP Media music 5.1).
+    // A limits object as sent (MSFP playback section 5, OMLP music 5.1).
     private static void WriteLimits(JsonOut w, Limits l, bool music)
     {
         w.Integer("streams", l.Streams).Integer("transcodes", l.Transcodes).Integer("bitrateKbps", l.BitrateKbps);
@@ -632,7 +632,7 @@ public sealed partial class MsfpEngine
         output.Seq = seq;
         if (libs.Count == 0 || (input.Filter.Kind.Length > 0 && !TitleFilter.KnownKind(input.Filter.Kind)))
         {
-            // A kind of no content part lists nothing (MSFP Media listing 3.6).
+            // A kind of no content part lists nothing (OMLP listing 3.6).
             return Answer.Ok(output.Body());
         }
 
@@ -676,7 +676,7 @@ public sealed partial class MsfpEngine
         private readonly Dictionary<string, string> _parents = new(StringComparer.Ordinal);
         private readonly Dictionary<string, MusicTitle?> _albums = new(StringComparer.Ordinal);
 
-        // The request's filters (MSFP Media listing 3.6).
+        // The request's filters (OMLP listing 3.6).
         public TitleFilter Filter { get; init; } = new();
 
         // Whether a host's title passes the request's filters.
@@ -710,7 +710,7 @@ public sealed partial class MsfpEngine
         }
 
         // Fills a whole-list page: the titles after after that pass the
-        // request's filters, up to 5,000 and 3 MiB of answer (MSFP Media
+        // request's filters, up to 5,000 and 3 MiB of answer (OMLP
         // listing 3.1), next set whenever a title remains after the page.
         // Titles the peer can't be sent are skipped, and the host asked for
         // more. Under a video title, only the keys of its film or series are
@@ -843,7 +843,7 @@ public sealed partial class MsfpEngine
                 }
             }
 
-            // A title's extras go with it (MSFP Media listing 3.5), whether the
+            // A title's extras go with it (OMLP listing 3.5), whether the
             // host still lists them or not.
             foreach (var k in gone.ToList())
             {
@@ -859,7 +859,7 @@ public sealed partial class MsfpEngine
             entries.RemoveAll(en => gone.Contains(en.Key));
             if (Filter.Kind.Length > 0)
             {
-                // Changes of the titles of that kind only (MSFP Media listing
+                // Changes of the titles of that kind only (OMLP listing
                 // 3.6): a key names its kind, so gone ones are told apart too.
                 gone.RemoveAll(k => !TitleKey.TryParse(k, out var tk) || tk.Kind != Filter.Kind);
             }
@@ -918,9 +918,9 @@ public sealed partial class MsfpEngine
         // bug), of a content part off with the peer, in none of the libraries
         // asked, local while its libraries share no local titles with the
         // peer (MSFP catalog section 5), an extra whose title isn't sent in the
-        // same library (MSFP Media listing 3.5), or left with nothing a receiver
+        // same library (OMLP listing 3.5), or left with nothing a receiver
         // would keep. Its library is the one asked whose public ID comes first
-        // in byte order (MSFP Media listing 3).
+        // in byte order (OMLP listing 3).
         public async Task<byte[]?> TitleAsync(Title t)
         {
             if (!TitleKey.TryParse(t.Key, out var k) || k.Kind != t.Kind)
@@ -1000,7 +1000,7 @@ public sealed partial class MsfpEngine
         }
 
         // The keys of the extras the host lists under a film, a series or a
-        // season (MSFP Media video 4.6); none for another key.
+        // season (OMLP video 4.6); none for another key.
         private async Task<List<string>> ExtrasOfAsync(string key)
         {
             var output = new List<string>();
@@ -1061,7 +1061,7 @@ public sealed partial class MsfpEngine
     // Media video 3.1 and 4.1), a local film or series without a name, or an extra whose type
     // isn't a token. Theme songs and videos are extras like any (MSFP
     // Media video 3.9): sent when the host gives them. The copies keep the host's
-    // order, its preference (MSFP Media video 3.7).
+    // order, its preference (OMLP video 3.7).
     private byte[]? VideoOut(string peer, VideoTitle t, string library)
     {
         var copies = (t.Copies ?? []).Select(c => SendCopy(peer, c)).ToList();
@@ -1078,7 +1078,7 @@ public sealed partial class MsfpEngine
             }
             : null)
             .String("extraType", string.IsNullOrEmpty(t.ExtraType) ? null : t.ExtraType)
-            // An extra carries no name (MSFP Media video 3.9).
+            // An extra carries no name (OMLP video 3.9).
             .String("name", string.IsNullOrEmpty(t.Name) || (VideoKey.TryParse(t.Key, out var vk) && vk.Kind == "extra") ? null : t.Name)
             .Integer("year", t.Year != 0 ? t.Year : null)
             .Bool("image", t.Image ? true : null));
@@ -1091,7 +1091,7 @@ public sealed partial class MsfpEngine
         var year = v.Description?.Year ?? 0;
         var image = v.Description?.Image ?? false;
         var with = v.With.Order(StringComparer.Ordinal).ToList();
-        // A title carries no kind: its key names it (MSFP Media video 3).
+        // A title carries no kind: its key names it (OMLP video 3).
         return JsonOut.Object(o => o.String("key", v.Key).String("library", library)
             .Objects("copies", v.Copies.Count > 0 ? v.Copies : null, Copies.Write)
             .Object("place", v.Place is { } pl ? w => w.Integer("season", pl.Season).Integer("episode", pl.Episode) : null)
@@ -1113,7 +1113,7 @@ public sealed partial class MsfpEngine
     // One of the host's copies as it leaves toward a peer: its ID the version
     // ID play gives for it, never the host's handle; its language tags as
     // Languages.TrySentTag gives them. A copy carries no name and its tracks
-    // no title (MSFP Media video 3.3): a viewer's server labels them from their
+    // no title (OMLP video 3.3): a viewer's server labels them from their
     // facts. Its previewLayout leaves only with a SheetEncoder, which
     // re-encodes every sheet it serves (.NET has no JPEG codec of its own).
     // What remains out of MSFP's bounds is dropped when it is read back.
@@ -1125,7 +1125,7 @@ public sealed partial class MsfpEngine
         PreviewLayout = _cfg.SheetEncoder is null ? null : c.PreviewLayout,
     };
 
-    // SendCopy for a track's copy (MSFP Media music 3.3).
+    // SendCopy for a track's copy (OMLP music 3.3).
     internal MusicCopy SendMusicCopy(string peer, MusicCopy c) => c with { Id = VersionId(peer, c.Id) };
 
     private static string? SentTag(string? code) => code is not null && Languages.TrySentTag(code, out var tag) ? tag : null;
@@ -1133,7 +1133,7 @@ public sealed partial class MsfpEngine
     // The host's music title as sent, its copies made ready to leave, read
     // back as a receiver reads it: what a receiver would skip or drop isn't
     // sent. A track's artists, artistNames, dates and genres leave only when
-    // they differ from its album's (MSFP Media music 3): an absent one is the
+    // they differ from its album's (OMLP music 3): an absent one is the
     // album's.
     private byte[]? MusicOut(string peer, MusicTitle t, string library, MusicTitle? album)
     {

@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol.Tests;
 
-/// <summary>wire/media_test.go: the ranges and fileAnswers cases of fetching.json (MSFP Media), the scans of media.json (MSFP), and segment answers.</summary>
+/// <summary>wire/media_test.go: the ranges and fileAnswers cases of fetching.json (OMLP), the scans of media.json (MSFP), and segment answers.</summary>
 public class MediaFileTests
 {
     private static long Long(JsonObject c, string name) => c[name]?.GetValue<long>() ?? 0;

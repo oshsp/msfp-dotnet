@@ -11,7 +11,7 @@ public sealed partial class MsfpEngine
     /// This server's discovery document at <c>/.well-known/msfp</c>, on GET
     /// (and HEAD), while it is on (<see cref="MsfpConfig.Discovery"/>,
     /// <see cref="SetDiscovery"/>): where its federation calls are, the
-    /// versions it speaks, and the MSFP Media versions its parts carry. Otherwise, and for anything else, the plain 404
+    /// versions it speaks, and the OMLP versions its parts carry. Otherwise, and for anything else, the plain 404
     /// (<see cref="MsfpResponse.PlainNotFound"/>): the host answers as for a
     /// path that doesn't exist. Mount it at <c>/.well-known/msfp</c> on the
     /// address's root, whatever the prefix.
@@ -28,9 +28,9 @@ public sealed partial class MsfpEngine
         var body = JsonOut.Object(o =>
         {
             v.WriteTo(o);
-            // The MSFP Media versions its parts carry (MSFP core section 11),
+            // The OMLP versions its parts carry (MSFP core section 11),
             // when one that carries it is listed.
-            o.Integers("msfpMedia", CarriesMedia(v) ? Discovery.MsfpMediaVersions.Select(n => (long)n) : null);
+            o.Integers("omlp", CarriesMedia(v) ? Discovery.OmlpVersions.Select(n => (long)n) : null);
             o.String("base", _cfg.Prefix + Discovery.DefaultBase);
         });
         return new MsfpResponse
@@ -41,7 +41,7 @@ public sealed partial class MsfpEngine
         };
     }
 
-    // Whether the versions list a part that carries MSFP Media: any but groups.
+    // Whether the versions list a part that carries OMLP: any but groups.
     private static bool CarriesMedia(Versions v) => v.Parts.Any(p => p.Key != Versions.PartGroups && p.Value.Count > 0);
 
     /// <summary>Turns the discovery document on or off (off by default: a server that serves it tells anyone it federates).</summary>

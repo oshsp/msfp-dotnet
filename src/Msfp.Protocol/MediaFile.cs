@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// A well-formed Range header (MSFP Media fetching 2.1): bytes
+/// A well-formed Range header (OMLP fetching 2.1): bytes
 /// <see cref="First"/> to <see cref="Last"/>, both included (Last -1: to
 /// the end), or, when <see cref="Suffix"/> is above 0, the last Suffix
 /// bytes. <see cref="Media.TryParseRange"/> reads one.
@@ -48,7 +48,7 @@ public readonly record struct ByteRange(long First, long Last, long Suffix)
 
 /// <summary>
 /// What a viewer's server checks of an answer for the file or a segment
-/// (MSFP Media fetching 2.1 and 3.2): its status and headers, null for one absent.
+/// (OMLP fetching 2.1 and 3.2): its status and headers, null for one absent.
 /// </summary>
 /// <param name="Status">The answer's status.</param>
 /// <param name="ETag">Its ETag header.</param>
@@ -68,7 +68,7 @@ public static partial class Media
     private static partial Regex ContentRangeForm();
 
     /// <summary>
-    /// Reads a Range header in one of MSFP Media fetching 2.1's three forms,
+    /// Reads a Range header in one of OMLP fetching 2.1's three forms,
     /// bytes=&lt;first&gt;-&lt;last&gt; (first ≤ last), bytes=&lt;first&gt;- and
     /// bytes=-&lt;count&gt; (count ≥ 1): numbers of 1 to 15 digits, leading
     /// zeros accepted; false for any other, several ranges and bytes=-

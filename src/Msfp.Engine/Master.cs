@@ -10,7 +10,7 @@ namespace Msfp;
 /// <param name="Served">What is served of it.</param>
 internal sealed record ServedFacts(Copy Copy, string Audio, Served Served);
 
-// The master playlist's attributes (MSFP Media fetching 3.1, MSFP
+// The master playlist's attributes (OMLP fetching 3.1, MSFP
 // Media playing 2.7): each #EXT-X-STREAM-INF carries BANDWIDTH, CODECS and, for video,
 // RESOLUTION; VIDEO-RANGE (PQ or HLG) when the picture served is PQ or HLG;
 // SUPPLEMENTAL-CODECS when Dolby Vision is kept; an E-AC-3 rendition whose
@@ -62,7 +62,7 @@ internal static partial class MasterPlaylist
             codecs.Add(track.Codecs);
         }
 
-        // A copy with no audio track has its video alone (MSFP Media playing 2.7).
+        // A copy with no audio track has its video alone (OMLP playing 2.7).
         var codecsKnown = (v is null || (videoCopied && !string.IsNullOrEmpty(v.Codecs))) &&
             (track is null || (audioCopied && !string.IsNullOrEmpty(track.Codecs))) && codecs.Count > 0;
         var rangeKept = v is not null && (videoCopied || f.Served.Transcode is { Range: Names.RangeKeep });

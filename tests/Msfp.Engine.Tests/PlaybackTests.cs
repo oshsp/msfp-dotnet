@@ -55,7 +55,7 @@ public sealed class PlaybackTests
     [Fact]
     public async Task PlayOfTitleNoLongerHeld()
     {
-        // A title sent to the peer and then removed: 404 gone (MSFP Media
+        // A title sent to the peer and then removed: 404 gone (OMLP
         // playing 2.2 step 3, base 4); one never sent to it (in a library not
         // offered, or never held): 404 not-found, so it learns of none.
         var h = new FakeHost { Libs = [new Library { Id = "films", Name = "Films" }, new Library { Id = "kept", Name = "Not offered" }] };
@@ -161,7 +161,7 @@ public sealed class PlaybackTests
         Assert.DoesNotContain("url", s.Exchanges("play")[^1].ResponseBody, StringComparison.Ordinal);
         var streamBase = target[..^"master.m3u8".Length];
         Assert.Equal(200, await HostKit.GetAsync(s.A, target));
-        // A name no playlist gave yet: not served (MSFP Media fetching 1).
+        // A name no playlist gave yet: not served (OMLP fetching 1).
         Assert.Equal(404, await HostKit.GetAsync(s.A, streamBase + "seg0.m4s"));
         Assert.Equal(200, await HostKit.GetAsync(s.A, streamBase + "v0.m3u8"));
         var cases = new (string Target, string Method, string[] Headers, int Want)[]
@@ -246,7 +246,7 @@ public sealed class PlaybackTests
         Assert.NotEmpty(h.Stops());
     }
 
-    // Every ending of MSFP Media playing 5, each telling both sides.
+    // Every ending of OMLP playing 5, each telling both sides.
     [Fact]
     public async Task PlaybackEndings()
     {
@@ -307,7 +307,7 @@ public sealed class PlaybackTests
     }
 
     // Every fetch of a playlist under one ticket gives the same playlist
-    // (MSFP Media fetching 3.1): the first served is kept, whatever the host makes
+    // (OMLP fetching 3.1): the first served is kept, whatever the host makes
     // after; an ended ticket's HEAD is 405 still.
     [Fact]
     public async Task PlaylistSameEachFetch()
@@ -329,7 +329,7 @@ public sealed class PlaybackTests
 
     // The owning side re-encodes the host's preview sheets under a
     // playback's ticket: only their pixels leave; one outside the layout,
-    // or not a JPEG, isn't sent (MSFP Media video 6.2). Without a
+    // or not a JPEG, isn't sent (OMLP video 6.2). Without a
     // SheetEncoder, none are offered.
     [Fact]
     public async Task SheetsReencoded()
@@ -521,7 +521,7 @@ public sealed class PlaybackTests
     // The viewer's side tells the owning server where its viewer is at the
     // first report, at once on a pause or a resume, and every
     // progressSeconds the owning server gave (here 45) while the host
-    // reports, never more often (MSFP Media playing 3); nothing once the host
+    // reports, never more often (OMLP playing 3); nothing once the host
     // stops reporting. The owning server ends a playback at twice its
     // interval unused.
     [Fact]
@@ -595,7 +595,7 @@ public sealed class PlaybackTests
 
     // Play's errors: what lasts says itself (here, B's key lost toward A,
     // which never moved to it); only no answer, or none signed, is busy now
-    // (MSFP Media playing 2.5).
+    // (OMLP playing 2.5).
     [Fact]
     public async Task PlayErrorsToldApart()
     {
@@ -616,7 +616,7 @@ public sealed class PlaybackTests
     }
 
     // The pairing ending while a playback starts ends it as the pairing's
-    // end, not as a copy no longer shared (MSFP Media playing 5).
+    // end, not as a copy no longer shared (OMLP playing 5).
     [Fact]
     public async Task PairingEndsWhilePlayStarts()
     {
@@ -674,7 +674,7 @@ public sealed class PlaybackTests
     }
 
     // image, previews and lyrics of a title sent to the peer and then
-    // removed: 404 gone, as play (MSFP Media base 4), and the viewer reads
+    // removed: 404 gone, as play (OMLP base 4), and the viewer reads
     // the titles again; of one never sent: 404 not-found.
     [Fact]
     public async Task GoneBeyondPlay()
@@ -718,7 +718,7 @@ public sealed class PlaybackTests
         Assert.DoesNotContain(Track, (await s.PeerTitlesAsync()).Keys);
     }
 
-    // Endings are enforced at use, not only by the sweep (MSFP Media playing
+    // Endings are enforced at use, not only by the sweep (OMLP playing
     // 5): a playback past its idle limit gets 410 at its next progress
     // (which doesn't revive it) and 404 at its next media request; a
     // download past its 24 hours, 404.
@@ -754,7 +754,7 @@ public sealed class PlaybackTests
         Assert.Contains(EndReason.TooLong, h.Stops().Values);
     }
 
-    // The play cap of MSFP Media playing 2.2 step 6 is handed to the host for
+    // The play cap of OMLP playing 2.2 step 6 is handed to the host for
     // a play only; a download's speed is paced instead.
     [Fact]
     public async Task CapForPlayOnly()

@@ -42,7 +42,7 @@ public sealed record CodecsFacts(string Codec, string? Codecs)
 }
 
 /// <summary>
-/// RFC 6381 codecs strings as MSFP carries them (MSFP Media video 3.5): which
+/// RFC 6381 codecs strings as MSFP carries them (OMLP video 3.5): which
 /// codecs require one, how a viewer's server reads one, and the Dolby
 /// Vision sample entries. Decisions go by codecs when it is present;
 /// profile, level, tier and chroma are its facts, bit depth the stream's
@@ -53,7 +53,7 @@ public static partial class Rfc6381
     /// <summary>The codecs for which codecs is required: h264, hevc, av1 and vp9 (video), aac and dts (audio).</summary>
     public static readonly IReadOnlyList<string> RequiredFor = ["h264", "hevc", "av1", "vp9", "aac", "dts"];
 
-    // The Dolby Vision sample entry of each base 4CC (MSFP Media video 3.5).
+    // The Dolby Vision sample entry of each base 4CC (OMLP video 3.5).
     private static readonly Dictionary<string, string> DvEntry = new(StringComparer.Ordinal)
     {
         ["hvc1"] = "dvh1", ["hev1"] = "dvhe", ["av01"] = "dav1", ["avc1"] = "dva1", ["avc3"] = "dvav",

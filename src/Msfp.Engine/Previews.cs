@@ -6,7 +6,7 @@ namespace Msfp;
 
 /// <summary>
 /// The sheets fetched of peers' copies, re-encoded, keyed by peer, title,
-/// copy, etag, layout and sheet (MSFP Media video 5.5: caching recommended,
+/// copy, etag, layout and sheet (OMLP video 5.5: caching recommended,
 /// keyed by the copy's etag and its previewLayout), within 64 MiB, the first
 /// kept dropped first; and the previews tickets of copies, each used until
 /// it expires. Locked on itself.
@@ -51,7 +51,7 @@ internal sealed class SheetCache
     }
 }
 
-// The previews call (MSFP Media video 5.6) and the lyrics call (MSFP
+// The previews call (OMLP video 5.6) and the lyrics call (MSFP
 // Media music 6), both ways: a ticket for a copy's seek-bar previews outside a
 // playback, which is no playback; a track's lyrics, with no ticket at all.
 public sealed partial class MsfpEngine
@@ -61,7 +61,7 @@ public sealed partial class MsfpEngine
 
     private readonly SheetCache _sheets = new();
 
-    // Answers a paired peer's previews call (MSFP Media video 5.6): a ticket that
+    // Answers a paired peer's previews call (OMLP video 5.6): a ticket that
     // opens the copy's sheets only, for 10 minutes, and the copy's etag as
     // the host holds it now; 404 for a copy without a previewLayout in the
     // catalog. The layout is the catalog's: the answer carries no URL.
@@ -132,7 +132,7 @@ public sealed partial class MsfpEngine
 
     // The refusal of a call naming a title the peer may not be given now:
     // 404 gone when it was sent to this peer and is no longer held for it
-    // (MSFP Media base 4, playing 2.2 step 3), else 404 not-found, so that a
+    // (OMLP base 4, playing 2.2 step 3), else 404 not-found, so that a
     // peer never learns of a title it couldn't see. The record is the
     // catalog's own (SentAsync). play, image, previews and lyrics answer so.
     private async Task<Answer> NotHeldAsync(PeerRecord p, string key, CancellationToken ct)
@@ -154,7 +154,7 @@ public sealed partial class MsfpEngine
 
     // Serves a sheet under a previews ticket: only its copy's sheets, below
     // the sheet count of its layout, while the title is still sent to the
-    // peer with that layout (MSFP Media fetching 4.2).
+    // peer with that layout (OMLP fetching 4.2).
     private async Task<StreamOutcome> ServePreviewSheetAsync(MsfpRequest request, ImageTicket it, string name, IResponseSink output,
         CancellationToken ct)
     {
@@ -202,7 +202,7 @@ public sealed partial class MsfpEngine
         }
     }
 
-    // Answers a paired peer's lyrics call (MSFP Media music 6): the host's
+    // Answers a paired peer's lyrics call (OMLP music 6): the host's
     // lyrics of a copy whose catalog description says it has some, cleaned
     // as a viewer's server keeps them.
     private async Task<Answer> LyricsAsync(CallRequest req, CancellationToken ct)
@@ -295,7 +295,7 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// Fetches sheet <paramref name="n"/> of the seek-bar previews of a peer's
-    /// copy kept here with a previewLayout (MSFP Media video 5.5), checked
+    /// copy kept here with a previewLayout (OMLP video 5.5), checked
     /// against that layout and re-encoded as a JPEG. Previews are fetched on
     /// demand, for a copy someone opened (its page, its chapters, a playback,
     /// a scrub), never for a whole library nor in bulk for copies nobody
@@ -387,7 +387,7 @@ public sealed partial class MsfpEngine
     }
 
     // A previews ticket of a peer's copy: the one kept while it works, else a
-    // new previews call's, one call per copy at a time (MSFP Media video 5.6).
+    // new previews call's, one call per copy at a time (OMLP video 5.6).
     private async Task<string> PreviewsTicketAsync(PeerRecord p, string key, string versionId, string etag, CancellationToken ct)
     {
         var id = p.Id + "\n" + key + "\n" + versionId;
@@ -491,7 +491,7 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// Asks a peer for the lyrics of one of its tracks' copies kept here whose
-    /// description says it has some (MSFP Media music 6), cleaned as MSFP
+    /// description says it has some (OMLP music 6), cleaned as MSFP
     /// Media music 6 says (<see cref="Music.ReadLyrics"/>). The host keeps them
     /// while the copy's etag holds.
     /// </summary>

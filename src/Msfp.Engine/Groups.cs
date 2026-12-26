@@ -553,7 +553,7 @@ public sealed partial class MsfpEngine
     }
 
     // Ends the playbacks from libraries their link is no longer offered
-    // (MSFP Media playing 5).
+    // (OMLP playing 5).
     private async Task EndPlaybacksNotOfferedAsync(CancellationToken ct)
     {
         var offers = new Dictionary<string, List<string>>(StringComparer.Ordinal);

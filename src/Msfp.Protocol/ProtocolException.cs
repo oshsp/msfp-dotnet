@@ -3,7 +3,7 @@ namespace Msfp.Protocol;
 /// <summary>What the protocol layer refuses, by kind: the Go toolkit's error values.</summary>
 public enum ProtocolError
 {
-    /// <summary>A body that isn't I-JSON, or doesn't fit (MSFP Media base 2.2).</summary>
+    /// <summary>A body that isn't I-JSON, or doesn't fit (OMLP base 2.2).</summary>
     Json,
 
     /// <summary>A request or answer whose signature, date, nonce or key is missing or wrong (MSFP core section 6).</summary>
@@ -33,7 +33,7 @@ public enum ProtocolError
     /// <summary>A base path not in MSFP's form (MSFP core section 15).</summary>
     Base,
 
-    /// <summary>A playlist outside what MSFP allows (MSFP Media fetching 3.1).</summary>
+    /// <summary>A playlist outside what MSFP allows (OMLP fetching 3.1).</summary>
     Playlist,
 
     /// <summary>A PGS track that isn't well-formed (video section on PGS).</summary>

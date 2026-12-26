@@ -37,7 +37,7 @@ public sealed record PlayRequest
     /// or keep; those left out take the baseline's) or "": the peer then
     /// serves the baseline, H.264 High 4.1 8-bit SDR and AAC-LC stereo in
     /// complete HLS (AAC alone for a copy with no video), which every viewer's
-    /// server must play (MSFP Media playing 2.7). The host chooses it from
+    /// server must play (OMLP playing 2.7). The host chooses it from
     /// the copy's facts and what its device plays: a copy whose mediaType,
     /// codec or threeD it doesn't know, or whose codecs it can't read
     /// (<see cref="Rfc6381.Read"/>), is one it can't play as it is (MSFP
@@ -45,7 +45,7 @@ public sealed record PlayRequest
     /// a target refused <see cref="MsfpError.TargetRefused"/>: ask again with
     /// another one (<see cref="MsfpException.Instead"/> names those the peer
     /// would serve, when it says), or none. The engine never sends a
-    /// capability list: between servers the ask is explicit (MSFP Media
+    /// capability list: between servers the ask is explicit (OMLP
     /// playing 2).
     /// </summary>
     public string Delivery { get; init; } = "";
@@ -89,7 +89,7 @@ public sealed record PlayRequest
 
     /// <summary>
     /// A RemotePlayback of the same viewer that this one replaces: to change
-    /// the audio, the version, the delivery or the quality (MSFP Media
+    /// the audio, the version, the delivery or the quality (OMLP
     /// playing 2.3). The play names it to the peer, which counts both as one
     /// stream; once the new one is answered, the old one is over, and
     /// forgotten here. When the play is refused, the old one stays as it
@@ -99,7 +99,7 @@ public sealed record PlayRequest
 }
 
 /// <summary>
-/// An entry of a music play's queue (MSFP Media music 5.2): a track's key,
+/// An entry of a music play's queue (OMLP music 5.2): a track's key,
 /// the copy it plays ("": its first), and its own delivery with its own
 /// MediaType or Transcode ("": the request's). Go's QueueEntry
 /// (wire.QueueAsk); named apart from <see cref="Protocol.QueueEntry"/>, an
@@ -212,7 +212,7 @@ public sealed record RemotePlayback
     public int Sheets { get; init; }
 
     /// <summary>
-    /// The queued tracks the peer prepared (MSFP Media music 5.2), each fetched
+    /// The queued tracks the peer prepared (OMLP music 5.2), each fetched
     /// with <see cref="MediaPath.Entry"/> its Place + 1.
     /// </summary>
     public IReadOnlyList<RemoteEntry> Queue { get; init; } = [];
@@ -251,7 +251,7 @@ public sealed record OfflineReport(long PositionMs, DateTimeOffset At, string Ti
 /// </summary>
 internal sealed record RemoteStream(string Protocol, long Size, string Etag, string MediaType);
 
-/// <summary>A download on a peer, kept for its late reports (MSFP Media playing 6) after it stopped here.</summary>
+/// <summary>A download on a peer, kept for its late reports (OMLP playing 6) after it stopped here.</summary>
 internal sealed record PastDownload(string Peer, string TheirId, string Title, IReadOnlyList<string> Queue, DateTimeOffset PlayedAt);
 
 /// <summary>A playback on a peer, live.</summary>
@@ -307,8 +307,8 @@ internal sealed class RemotePlay
     public Dictionary<int, int> FontBytes { get; } = [];
 }
 
-// Playback, on the viewer's side (MSFP Media playing, MSFP playback sections 2
-// to 8, MSFP Media video 5, MSFP Media music 5): this server's people play, download or scan
+// Playback, on the viewer's side (OMLP playing, MSFP playback sections 2
+// to 8, OMLP video 5, OMLP music 5): this server's people play, download or scan
 // a peer's title. The host decides who may, and what to ask (the copy, the
 // delivery: it has every copy's facts and knows its device; the engine says
 // nothing of the device); the engine calls play, checks and cleans every member of the
@@ -360,7 +360,7 @@ public sealed partial class MsfpEngine
     /// mean busy now; DeliveryRefused and TargetRefused, ask with another
     /// delivery or other targets (<see cref="MsfpException.Instead"/>); Gone,
     /// the peer no longer holds the title (its titles are read again);
-    /// NotPlayable and the others, not playable (MSFP Media playing 2.5).
+    /// NotPlayable and the others, not playable (OMLP playing 2.5).
     /// </summary>
     /// <param name="peer">The peer's ID.</param>
     /// <param name="request">What to play.</param>
@@ -511,7 +511,7 @@ public sealed partial class MsfpEngine
         }
         catch (MsfpException e) when (e.Code == MsfpError.Unreachable)
         {
-            // No answer, or none signed: busy now (MSFP Media playing 2.5).
+            // No answer, or none signed: busy now (OMLP playing 2.5).
             throw new MsfpException(MsfpError.ServerBusy, e.Message, e);
         }
 
@@ -533,7 +533,7 @@ public sealed partial class MsfpEngine
                 throw new MsfpException(MsfpError.NotSupported);
             case 404 when r.Problem == ProblemType.Gone:
                 // Held for this server, and no longer: its titles are read
-                // again (MSFP Media base 4).
+                // again (OMLP base 4).
                 ReadSoon(p.Id);
                 throw new MsfpException(MsfpError.Gone);
             case not 200:
@@ -567,13 +567,13 @@ public sealed partial class MsfpEngine
         rm.Position = rm.View.PositionMs;
         if (old is not null)
         {
-            // Answered: the peer ended the old one (MSFP Media playing 2.3).
+            // Answered: the peer ended the old one (OMLP playing 2.3).
             EndRemote(old, EndReason.Replaced, false);
             await ForgetLeftoverAsync(old, ct).ConfigureAwait(false);
         }
 
         // Kept until stopped, so that after a restart the peer is told it's
-        // over (MSFP Media playing 5).
+        // over (OMLP playing 5).
         try
         {
             await _store.UpdateAsync(tx => tx.PutLeftoverAsync(new Leftover(p.Id, rm.TheirId)), ct).ConfigureAwait(false);
@@ -624,8 +624,8 @@ public sealed partial class MsfpEngine
         return rm.View;
     }
 
-    // Checks and cleans a peer's play answer (MSFP Media playing 2.3, MSFP
-    // Media video 5.3, MSFP Media music 5.2), its URLs built from the peer's stream
+    // Checks and cleans a peer's play answer (OMLP playing 2.3, MSFP
+    // Media video 5.3, OMLP music 5.2), its URLs built from the peer's stream
     // root and the answer's ticket: null, and why, when it breaks a "must".
     private async Task<(RemotePlay? Remote, string Why)> ReadPlayAsync(PeerRecord p, byte[] raw, PlayRequest req, IReadOnlyList<QueueAsk> asked,
         string purpose, bool audioOnly, CancellationToken ct)
@@ -740,7 +740,7 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// Starts a new playback of the copy a playback of delivery file was
-    /// reading, once it ended (a long pause: MSFP Media playing 2.7), so
+    /// reading, once it ended (a long pause: OMLP playing 2.7), so
     /// that the host goes on reading at the same byte: the same title, copy,
     /// purpose and delivery, only if the new answer's etag is the one it was
     /// reading; else the new playback is stopped and
@@ -808,7 +808,7 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// Notes where a viewer is in a playback on a peer, and whether it is
-    /// paused (MSFP Media playing 3): the peer is told at the first report, at
+    /// paused (OMLP playing 3): the peer is told at the first report, at
     /// once on a pause or a resume, and otherwise about every progressSeconds
     /// its answer gave (45 to 120, 60 by default), while the host reports, by
     /// RunAsync's work of each second when no report comes at the time. It
@@ -816,7 +816,7 @@ public sealed partial class MsfpEngine
     /// (<see cref="RemotePlaybackEnded"/>). A scan sends none.
     /// <para>
     /// The peer ends a playback it hears nothing of for its idle limit, twice
-    /// that interval, 90 seconds at the least (MSFP Media playing 5): while a
+    /// that interval, 90 seconds at the least (OMLP playing 5): while a
     /// viewer is on it, paused too, call Progress at least every minute,
     /// whatever the player reports. Calls cost nothing more: the peer still
     /// gets one report per interval.
@@ -855,7 +855,7 @@ public sealed partial class MsfpEngine
     /// <summary>
     /// Says which track of a playback's queue plays now (its key; the
     /// playback's own title, or one of its Queue): progress and stop carry
-    /// it, positions then in that track (MSFP Media music 5.2).
+    /// it, positions then in that track (OMLP music 5.2).
     /// </summary>
     /// <param name="id">The engine's ID of the playback.</param>
     /// <param name="title">The track's key.</param>
@@ -949,7 +949,7 @@ public sealed partial class MsfpEngine
     /// <summary>
     /// Sends a download's late report, as progress or stop with at, when the
     /// viewer's device syncs: for 30 days after its play, even once it
-    /// stopped here (MSFP Media playing 6). Send them in the order of their
+    /// stopped here (OMLP playing 6). Send them in the order of their
     /// At.
     /// </summary>
     /// <param name="id">The engine's ID of the download.</param>
@@ -1196,7 +1196,7 @@ public sealed partial class MsfpEngine
     }
 
     // Tells peers the playbacks this server had on them before it started
-    // are over (MSFP Media playing 5): once, at the first run.
+    // are over (OMLP playing 5): once, at the first run.
     private async Task StopLeftoversAsync(CancellationToken ct)
     {
         if (Interlocked.Exchange(ref _leftoversStopped, 1) != 0)

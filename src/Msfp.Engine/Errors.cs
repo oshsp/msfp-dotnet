@@ -11,7 +11,7 @@ public enum MsfpError
     Internal = 0,
 
     // A peer's refusals, as the engine reports them for calls it makes
-    // (MSFP Media base 4, MSFP core section 8.2).
+    // (OMLP base 4, MSFP core section 8.2).
 
     /// <summary>No such thing here, or a peer's signed 404 not-found (no such title, or not paired yet).</summary>
     NotFound,
@@ -42,7 +42,7 @@ public enum MsfpError
 
     /// <summary>
     /// The owning server won't serve the delivery asked of that copy, as such
-    /// (MSFP Media playing 2.5): ask again with another delivery
+    /// (OMLP playing 2.5): ask again with another delivery
     /// (<see cref="MsfpException.Instead"/> names those it would serve, when
     /// it says), or without one.
     /// </summary>
@@ -51,14 +51,14 @@ public enum MsfpError
     /// <summary>
     /// The owning server doesn't make a target the play names: a remux's
     /// media type, a transcode codec, a range, a copy the segment format can't
-    /// carry, a subtitle to burn (MSFP Media playing 2.5): ask again with
+    /// carry, a subtitle to burn (OMLP playing 2.5): ask again with
     /// other targets (<see cref="MsfpException.Instead"/>), another delivery,
     /// or without one.
     /// </summary>
     TargetRefused,
 
     /// <summary>
-    /// The peer held the title for this server and no longer does (MSFP Media
+    /// The peer held the title for this server and no longer does (OMLP
     /// base 4): drop it; its titles are read again.
     /// </summary>
     Gone,
@@ -233,7 +233,7 @@ public sealed class MsfpException : Exception
     /// For <see cref="MsfpError.DeliveryRefused"/> and
     /// <see cref="MsfpError.TargetRefused"/> of a play: what the peer names
     /// that it would serve instead, of the same copy and track for the same
-    /// purpose (MSFP Media base 4): at most 4, each the delivery with its
+    /// purpose (OMLP base 4): at most 4, each the delivery with its
     /// media type or targets. A hint: a play asking for one may still be
     /// refused. Empty for any other error.
     /// </summary>
@@ -242,7 +242,7 @@ public sealed class MsfpException : Exception
     /// <summary>The error is a peer's signed refusal (a reading's <see cref="ReadFailure.Refused"/>).</summary>
     internal bool SignedRefusal { get; init; }
 
-    /// <summary>For a signed refusal: its problem type when it is one of MSFP Media base 4's or MSFP core section 8.2's; null otherwise.</summary>
+    /// <summary>For a signed refusal: its problem type when it is one of OMLP base 4's or MSFP core section 8.2's; null otherwise.</summary>
     internal string? Refusal { get; init; }
 
     /// <summary>An error of code Internal (the forms .NET expects of an exception).</summary>
@@ -283,7 +283,7 @@ public sealed class MsfpException : Exception
     }
 }
 
-/// <summary>A problem document's type, as MSFP Media base 4 and MSFP core section 8.2 list them.</summary>
+/// <summary>A problem document's type, as OMLP base 4 and MSFP core section 8.2 list them.</summary>
 internal static class ProblemType
 {
     internal const string Target = "target-refused";
@@ -306,7 +306,7 @@ internal static class ProblemType
 internal static class Problems
 {
     /// <summary>
-    /// Each type's status and title (the titles are examples, as MSFP Media
+    /// Each type's status and title (the titles are examples, as OMLP
     /// base 4 and MSFP core section 8.2 say; these are its own).
     /// </summary>
     internal static readonly IReadOnlyDictionary<string, (int Status, string Title)> ByType = Protocol.Problems.All;

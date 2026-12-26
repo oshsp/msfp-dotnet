@@ -5,7 +5,7 @@ namespace Msfp.Protocol;
 /// <summary>
 /// Problems: the types of a problem document, with their status, a title
 /// (titles are examples; callers branch on the type) and whether the
-/// refusal is final or temporary. The language's own are MSFP Media base
+/// refusal is final or temporary. The language's own are OMLP base
 /// 4's; MSFP adds, as a carrier, its own (MSFP core section 8.2):
 /// not-supported, rotation-refused, stream-limit-reached and rate-limited.
 /// And how a caller reads a refusal: by its type and status
@@ -26,7 +26,7 @@ public static class Problems
     /// <summary>The language's: anything else gone wrong at the source (500, temporary).</summary>
     public const string Internal = "internal-error";
 
-    /// <summary>How many entries of a refusal's instead a caller reads (MSFP Media base 4).</summary>
+    /// <summary>How many entries of a refusal's instead a caller reads (OMLP base 4).</summary>
     public const int MaxInstead = 4;
 
     /// <summary>What a refusal means to its caller (<see cref="Meaning"/>): a bad ask, 400; it gives up.</summary>
@@ -84,11 +84,11 @@ public static class Problems
         [RateLimited] = new(429, "Too many requests", true, false),
     };
 
-    /// <summary>Every type MSFP Media and MSFP list, with its status and title.</summary>
+    /// <summary>Every type OMLP and MSFP list, with its status and title.</summary>
     public static IReadOnlyDictionary<string, (int Status, string Title)> All { get; } =
         Table.ToDictionary(p => p.Key, p => (p.Value.Status, p.Value.Title), StringComparer.Ordinal);
 
-    /// <summary>A problem type's status and title; false for a type neither MSFP Media nor MSFP lists.</summary>
+    /// <summary>A problem type's status and title; false for a type neither OMLP nor MSFP lists.</summary>
     public static bool TryGet(string type, out int status, out string title)
     {
         var ok = Table.TryGetValue(type, out var e);
@@ -96,20 +96,20 @@ public static class Problems
         return ok;
     }
 
-    /// <summary>Whether a refusal of that type may be retried (MSFP Media base 4: after retryAfter when it carries one); false for a final one and for a type not listed.</summary>
+    /// <summary>Whether a refusal of that type may be retried (OMLP base 4: after retryAfter when it carries one); false for a final one and for a type not listed.</summary>
     public static bool Temporary(string type) => Table.TryGetValue(type, out var e) && e.Temporary;
 
-    /// <summary>Whether <paramref name="type"/> is one of MSFP Media's own refusals (base 4), not a carrier's.</summary>
+    /// <summary>Whether <paramref name="type"/> is one of OMLP's own refusals (base 4), not a carrier's.</summary>
     public static bool LanguageProblem(string type) => Table.TryGetValue(type, out var e) && e.Language;
 
     /// <summary>
     /// What a refusal of <paramref name="status"/> and <paramref name="type"/>
-    /// means to its caller (MSFP Media base 4; for play,
+    /// means to its caller (OMLP base 4; for play,
     /// <paramref name="onPlay"/>, playing 2.5): a type the table lists, with
     /// its own status, means what the table says; any other is read by its
     /// status alone: 400 a bad ask, 404 not found, 410 no such playback,
     /// 429, 500 and 503 temporary, and a 409 of play busy now; but on play a
-    /// 500 is read as not playable (MSFP Media base 4, playing 2.5). A carrier's
+    /// 500 is read as not playable (OMLP base 4, playing 2.5). A carrier's
     /// own types are read so too, but MSFP's not-supported and
     /// rotation-refused, whose meanings are MSFP's (<see cref="MeansOther"/>).
     /// </summary>
@@ -143,7 +143,7 @@ public static class Problems
     }
 
     /// <summary>
-    /// Reads the instead of a refusal's body (MSFP Media base 4, on
+    /// Reads the instead of a refusal's body (OMLP base 4, on
     /// delivery-refused and target-refused), for a play of
     /// <paramref name="purpose"/> ("" for play): none when the body isn't an
     /// I-JSON object or its instead isn't an array; of its first
@@ -205,7 +205,7 @@ public static class Problems
     /// <summary>
     /// Reads a refusal of play of <paramref name="status"/> and
     /// <paramref name="body"/>, for a play of <paramref name="purpose"/> (""
-    /// for play), as MSFP Media playing 2.5 and base 4 read it.
+    /// for play), as OMLP playing 2.5 and base 4 read it.
     /// <paramref name="signed"/> says whether the carrier vouches for it
     /// (MSFP: signed by the peer's key): one it doesn't is busy now, as are a
     /// 429 and a 503. A 409 is read by its type: delivery-refused and
@@ -249,7 +249,7 @@ public static class Problems
 }
 
 /// <summary>
-/// An entry of a refusal's instead (MSFP Media base 4, on delivery-refused
+/// An entry of a refusal's instead (OMLP base 4, on delivery-refused
 /// and target-refused): the members of a play request that name what to
 /// serve, which the source would serve of the same copy and track, for the
 /// same purpose. It is a hint: a play asking for it may still be refused.
@@ -261,7 +261,7 @@ public sealed record Instead(string Delivery, string MediaType, TranscodeTargets
 
 /// <summary>
 /// What a caller makes of a refused play (<see cref="Problems.ReadPlayRefusal"/>;
-/// MSFP Media playing 2.5, base 4).
+/// OMLP playing 2.5, base 4).
 /// </summary>
 public sealed record PlayRefusalReading
 {

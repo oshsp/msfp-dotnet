@@ -1,6 +1,6 @@
 namespace Msfp.Protocol.Tests;
 
-/// <summary>wire/media_test.go: the fonts cases of video.json (MSFP Media).</summary>
+/// <summary>wire/media_test.go: the fonts cases of video.json (OMLP).</summary>
 public class FontTests
 {
     [Fact]

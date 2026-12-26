@@ -52,13 +52,13 @@ public static partial class Playback
     }
 
     /// <summary>
-    /// Step 7 of MSFP Media playing 2.2, the refusals the language names.
+    /// Step 7 of OMLP playing 2.2, the refusals the language names.
     /// 409 delivery-refused, the delivery as such: a delivery that isn't
-    /// file, remux or transcode (a token read at step 1, MSFP Media base 3);
+    /// file, remux or transcode (a token read at step 1, OMLP base 3);
     /// file of a copy of several parts (whatever the purpose); file or remux
     /// of a play whose copy's overall rate (size × 8 / durationMs) is above
     /// <paramref name="capKbps"/> (<see cref="PlayRequest.BitrateCap"/>, 0:
-    /// no cap), or unknown (durationMs 0: never within a cap, MSFP Media
+    /// no cap), or unknown (durationMs 0: never within a cap, OMLP
     /// video 3.2). A copy with no audio track carries its video alone: a
     /// remux carries only its video, a transcode's audio targets are
     /// ignored. 409 target-refused, a target the source doesn't make: a
@@ -149,7 +149,7 @@ public static partial class Playback
 
             // A copied picture can't be brought within the cap: video copy
             // of a copy above it is refused, as a file or a remux is for
-            // bandwidth (MSFP Media playing 2.2 step 7, 2.7).
+            // bandwidth (OMLP playing 2.2 step 7, 2.7).
             if (videoCopy && request.Purpose is PurposePlay or "" && OverCap(copy, capKbps))
             {
                 return RefuseTarget("video copy of a copy whose overall rate is above the cap");
@@ -199,7 +199,7 @@ public static partial class Playback
     /// <paramref name="capKbps"/>, the copy's overall rate (size × 8 /
     /// durationMs) above the cap, the video (the audio, for a copy with no
     /// video) is converted even when within: the cap wins; a copy whose
-    /// durationMs is 0 has an unknown rate, never within a cap (MSFP Media
+    /// durationMs is 0 has an unknown rate, never within a cap (OMLP
     /// video 3.2). A copy with no audio track has no audio to serve: its
     /// <see cref="BaselinePlan.Audio"/> is "", and its video alone decides
     /// the method.
@@ -240,7 +240,7 @@ public static partial class Playback
     }
 
     // The copy's overall rate, size × 8 / durationMs kbit/s, above a non-zero
-    // cap; a durationMs of 0 is an unknown rate, never within (MSFP Media
+    // cap; a durationMs of 0 is an unknown rate, never within (OMLP
     // video 3.2, playing 2.2 step 7).
     private static bool OverCap(Copy copy, int capKbps) =>
         capKbps > 0 && (copy.DurationMs <= 0 || copy.Size * 8 > (long)capKbps * copy.DurationMs);
@@ -272,7 +272,7 @@ public static partial class Playback
 }
 
 /// <summary>
-/// What an owning server makes, for step 7 of MSFP Media playing 2.2
+/// What an owning server makes, for step 7 of OMLP playing 2.2
 /// (<see cref="Playback.RefuseDelivery"/>): a null member is not checked.
 /// </summary>
 public sealed record OwnerMakes
@@ -304,7 +304,7 @@ public sealed record OwnerMakes
 }
 
 /// <summary>
-/// What the baseline serves of a copy (MSFP Media playing 2.7): each stream
+/// What the baseline serves of a copy (OMLP playing 2.7): each stream
 /// <see cref="Names.Copy"/>, left unchanged, or the baseline's codec; the
 /// method, remux or transcode.
 /// </summary>

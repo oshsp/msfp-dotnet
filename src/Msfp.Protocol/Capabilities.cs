@@ -3,12 +3,12 @@ using System.Text.Json.Nodes;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// A capability list (MSFP Media playing 2.8): what a device plays, sent
+/// A capability list (OMLP playing 2.8): what a device plays, sent
 /// instead of delivery by a player to its own source, which then picks the
 /// delivery. MSFP refuses it (MSFP playback section 2): a server never
 /// describes a device to a peer, and the engine never sends one. This is
 /// the list's shape and the reading of its forms, for a host that serves
-/// its own players with MSFP Media (<see cref="PlayReader.Capabilities"/>);
+/// its own players with OMLP (<see cref="PlayReader.Capabilities"/>);
 /// the matching of a copy against the list (playing 2.8, "Matching" and
 /// "What the source picks") is the host's. Values are hints: one of the
 /// right form a source doesn't know is kept, and never matches a copy.
@@ -52,7 +52,7 @@ public sealed record Capabilities
     public IReadOnlyList<string> Subtitles { get; init; } = [];
 
     /// <summary>
-    /// Reads a capability list as MSFP Media playing 2.8 says ("Reading the
+    /// Reads a capability list as OMLP playing 2.8 says ("Reading the
     /// list"), refusing (400) what isn't an object, a member of the wrong
     /// JSON type, a list past its bound, an entry without codec, a number
     /// out of its range, a value not of its form (a token, a media type, a
@@ -226,7 +226,7 @@ public sealed record Capabilities
 }
 
 /// <summary>
-/// A capability list's video entry (MSFP Media playing 2.8): one codec and
+/// A capability list's video entry (OMLP playing 2.8): one codec and
 /// how far the device plays it. Zero numbers are absent: no bound, but
 /// MaxBitDepth, 8 when absent; no Transfers is standard range only (1, 6,
 /// 14, 15).
@@ -271,7 +271,7 @@ public sealed record VideoCapability
 }
 
 /// <summary>
-/// A capability list's audio entry (MSFP Media playing 2.8): one codec and
+/// A capability list's audio entry (OMLP playing 2.8): one codec and
 /// how far the device plays it. Zero numbers are absent: no bound, but
 /// MaxChannels, 2 when absent.
 /// </summary>

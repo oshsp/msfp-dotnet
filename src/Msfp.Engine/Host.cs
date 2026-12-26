@@ -165,7 +165,7 @@ public interface IStoreTx
 
     /// <summary>
     /// Which of these title keys the peer was ever sent; a changes answer
-    /// names in gone only those (MSFP Media listing 3.2).
+    /// names in gone only those (OMLP listing 3.2).
     /// </summary>
     /// <param name="peer">The peer's ID.</param>
     /// <param name="keys">The keys.</param>
@@ -267,7 +267,7 @@ public interface IDownloadsTx
 /// <summary>
 /// What a transaction implements, besides <see cref="IStoreTx"/>, to keep
 /// a whole-list reading's pages in storage as they come, apart from the
-/// peer's titles, rather than in memory until its last page (MSFP Media
+/// peer's titles, rather than in memory until its last page (OMLP
 /// listing 3.2: a whole-list reading that fails halfway changes nothing),
 /// and to count what is kept of a peer, so that its titles stay within
 /// <see cref="MsfpConfig.MaxPeerTitles"/>. The shipped stores implement it;
@@ -358,7 +358,7 @@ public interface IOwnLogTx
 /// <remarks>
 /// A title is a <see cref="VideoTitle"/> or a <see cref="MusicTitle"/>.
 /// Films, episodes, extras and tracks carry their copies, described as their
-/// files are (MSFP Media video 3.2, MSFP Media music 3.3), so that a viewer's
+/// files are (OMLP video 3.2, OMLP music 3.3), so that a viewer's
 /// server lists them as files of its own before anyone plays; each copy's ID
 /// is the host's handle of it, the one <see cref="IPlayback"/> and
 /// <see cref="IMedia"/> are given. play takes the title's copies as the
@@ -370,7 +370,7 @@ public interface IOwnLogTx
 /// libraries. Titles no public database names are keyed under the local
 /// scheme ("movie/local/&lt;opaque&gt;"), with a name (and a year, an image)
 /// of the host's; their opaque parts, and extras', are made with
-/// <see cref="MsfpEngine.OpaqueKeyPart"/> or as MSFP Media listing 4.2 says.
+/// <see cref="MsfpEngine.OpaqueKeyPart"/> or as OMLP listing 4.2 says.
 /// </remarks>
 public interface ICatalog
 {
@@ -394,7 +394,7 @@ public interface ICatalog
 
 /// <summary>
 /// What an <see cref="ICatalog"/> implements, besides ICatalog, when it
-/// shares the images of its local titles (MSFP Media listing 4.4): the
+/// shares the images of its local titles (OMLP listing 4.4): the
 /// local films, series, artists and albums whose Image it sets. Without it,
 /// no image is given, whatever Image says.
 /// </summary>
@@ -456,14 +456,14 @@ public interface ISeqBumper
 
 /// <summary>
 /// What an <see cref="ICatalog"/> implements, besides ICatalog, when it
-/// shares the lyrics of its tracks (MSFP Media music 6): the copies whose
+/// shares the lyrics of its tracks (OMLP music 6): the copies whose
 /// Lyrics says "plain" or "synced".
 /// </summary>
 public interface ILyrics
 {
     /// <summary>
     /// A copy's lyrics (its handle), at most 8 sets, times in milliseconds
-    /// (MSFP Media music 6). The engine cleans them as a viewer's server
+    /// (OMLP music 6). The engine cleans them as a viewer's server
     /// keeps them (<see cref="Music.ReadLyrics"/>) before they leave.
     /// <see cref="MsfpError.NotFound"/> for none.
     /// </summary>
@@ -486,7 +486,7 @@ public interface IPlayback
 {
     /// <summary>
     /// What the catalog doesn't say of a copy: its fonts, the subtitle tracks
-    /// it can't serve apart, the forms of those of formats MSFP Media video 5.4
+    /// it can't serve apart, the forms of those of formats OMLP video 5.4
     /// doesn't list.
     /// </summary>
     /// <param name="peer">The peer it is for, with the libraries offered to it: the copy is resolved within them, as Start's.</param>
@@ -573,7 +573,7 @@ public interface IResponseSink
 
 /// <summary>
 /// What an <see cref="IResponseSink"/> implements besides to carry the
-/// headers every media answer carries (MSFP Media fetching 3),
+/// headers every media answer carries (OMLP fetching 3),
 /// <see cref="MsfpEngine.MediaHeaders"/>: X-Content-Type-Options: nosniff
 /// and Content-Security-Policy: sandbox; default-src 'none', so that
 /// nothing relayed or served is guessed another type nor runs in a browser.

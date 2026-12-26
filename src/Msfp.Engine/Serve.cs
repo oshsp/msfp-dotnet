@@ -4,7 +4,7 @@ namespace Msfp;
 
 /// <summary>
 /// What a server's <see cref="IPlayback"/> makes (<see cref="MsfpConfig.Encoders"/>,
-/// MSFP Media playing 2.7): the codecs it encodes, registry tokens, the
+/// OMLP playing 2.7): the codecs it encodes, registry tokens, the
 /// ranges it makes, and the codecs each HLS segment format carries. A peer's
 /// transcode to another codec or range, and a remux or a copied stream a
 /// segment format can't carry, are refused, 409 target-refused. The
@@ -50,7 +50,7 @@ public sealed record Encoders
     // The refusal of a transcode's codecs not encoded here (the video codec
     // only for a copy with video), as step 7 refuses them; null when they
     // are, or are copy. For a queue entry's own transcode, a codec not made
-    // refuses the request (MSFP Media music 5.2).
+    // refuses the request (OMLP music 5.2).
     internal PlayRefusal? RefuseCodecs(TranscodeTargets t, bool video)
     {
         var m = Makes;
@@ -93,7 +93,7 @@ public sealed record Served
     /// <summary>A transcode's targets; null for another delivery.</summary>
     public TranscodeTargets? Transcode { get; init; }
 
-    /// <summary>A remux's segment format, mp2t or mp4; the baseline's, mp2t (MPEG-TS, MSFP Media playing 2.7).</summary>
+    /// <summary>A remux's segment format, mp2t or mp4; the baseline's, mp2t (MPEG-TS, OMLP playing 2.7).</summary>
     public string Segments { get; init; } = "";
 
     /// <summary>Whether it counts as a transcode in the pool.</summary>
@@ -102,7 +102,7 @@ public sealed record Served
 
 public sealed partial class MsfpEngine
 {
-    // Step 7 of MSFP Media playing 2.2 for copy c and its audio track audio:
+    // Step 7 of OMLP playing 2.2 for copy c and its audio track audio:
     // what is served, or the refusals MSFP names (Playback.RefuseDelivery,
     // against what is made here). Without delivery, the baseline: each stream
     // already within it left unchanged, the others converted to its codecs; above
@@ -138,7 +138,7 @@ public sealed partial class MsfpEngine
         return (new Served
         {
             Method = b.Method, Video = b.Video ?? "", Audio = b.Audio, Transcodes = b.Method == Playback.MethodTranscode,
-            Segments = "mp2t", // the baseline's MPEG-TS (MSFP Media playing 2.7)
+            Segments = "mp2t", // the baseline's MPEG-TS (OMLP playing 2.7)
         }, null);
     }
 }

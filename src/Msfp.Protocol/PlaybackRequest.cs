@@ -3,32 +3,32 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol;
 
-// play's request (MSFP Media playing 2.1, 2.2 and 2.7, MSFP
+// play's request (OMLP playing 2.1, 2.2 and 2.7, MSFP
 // Media video 5.1): what a viewer's server asks for, and how an owning server reads it,
 // refusing what step 1 of section 2.2 refuses. The request says nothing of
 // the viewer's device: the viewer's server asks for a delivery, or leaves
 // it out for the baseline.
 public static partial class Playback
 {
-    /// <summary>A playback to watch or listen to (MSFP Media playing 1).</summary>
+    /// <summary>A playback to watch or listen to (OMLP playing 1).</summary>
     public const string PurposePlay = "play";
 
-    /// <summary>A playback to keep a file of (MSFP Media playing 6).</summary>
+    /// <summary>A playback to keep a file of (OMLP playing 6).</summary>
     public const string PurposeDownload = "download";
 
     /// <summary>A playback to read a few bytes of the file (MSFP playback section 8).</summary>
     public const string PurposeScan = "scan";
 
-    /// <summary>The copy's file as it is (MSFP Media playing 2.7).</summary>
+    /// <summary>The copy's file as it is (OMLP playing 2.7).</summary>
     public const string DeliveryFile = "file";
 
-    /// <summary>The copy's streams unchanged, as HLS segments of the media type the request names (MSFP Media playing 2.7).</summary>
+    /// <summary>The copy's streams unchanged, as HLS segments of the media type the request names (OMLP playing 2.7).</summary>
     public const string DeliveryRemux = "remux";
 
-    /// <summary>The copy converted (MSFP Media playing 2.7).</summary>
+    /// <summary>The copy converted (OMLP playing 2.7).</summary>
     public const string DeliveryTranscode = "transcode";
 
-    /// <summary>A play answer's method for the file as it is (MSFP Media playing 2.3).</summary>
+    /// <summary>A play answer's method for the file as it is (OMLP playing 2.3).</summary>
     public const string MethodDirect = "direct";
 
     /// <summary>A play answer's method for a remux.</summary>
@@ -46,19 +46,19 @@ public static partial class Playback
     /// <summary>The problem type of a limit reached (409).</summary>
     public const string ProblemStreamLimit = "stream-limit-reached";
 
-    /// <summary>The problem type of a delivery refused as such (409, MSFP Media playing 2.5).</summary>
+    /// <summary>The problem type of a delivery refused as such (409, OMLP playing 2.5).</summary>
     public const string ProblemDeliveryRefused = "delivery-refused";
 
-    /// <summary>The problem type of a target the source doesn't make (409, MSFP Media playing 2.5): a remux's media type, a transcode codec, a range, a copied stream, a subtitle to burn.</summary>
+    /// <summary>The problem type of a target the source doesn't make (409, OMLP playing 2.5): a remux's media type, a transcode codec, a range, a copied stream, a subtitle to burn.</summary>
     public const string ProblemTargetRefused = "target-refused";
 
-    /// <summary>The problem type of a title the source held for the caller and no longer does (404, MSFP Media base 4).</summary>
+    /// <summary>The problem type of a title the source held for the caller and no longer does (404, OMLP base 4).</summary>
     public const string ProblemGone = "gone";
 
-    /// <summary>The problem type of media the source can't reach now (503, temporary; MSFP Media base 4).</summary>
+    /// <summary>The problem type of media the source can't reach now (503, temporary; OMLP base 4).</summary>
     public const string ProblemUnreachable = "unreachable";
 
-    /// <summary>The problem type of a media request whose ticket isn't valid (404, MSFP Media base 4).</summary>
+    /// <summary>The problem type of a media request whose ticket isn't valid (404, OMLP base 4).</summary>
     public const string ProblemTicketRefused = "ticket-refused";
 
     /// <summary>The problem type of a copy the owning server can't play (409).</summary>
@@ -76,11 +76,11 @@ public static partial class Playback
     /// <summary>The largest bitrate play takes, in kbit/s.</summary>
     public const int MaxKbps = 10_000_000;
 
-    /// <summary>The values of a transcode's audioChannels (MSFP Media playing 2.7).</summary>
+    /// <summary>The values of a transcode's audioChannels (OMLP playing 2.7).</summary>
     public static readonly IReadOnlyList<int> ChannelSteps = [2, 6, 8];
 
     // The members of play's request this part and video know: null in any
-    // of them, anywhere, refuses the request (MSFP Media base 2.2).
+    // of them, anywhere, refuses the request (OMLP base 2.2).
     internal static readonly string[] PlayMembers =
     [
         "title", "purpose", "delivery", "mediaType", "transcode", "audioRenditions", "startPositionMs", "maxBitrateKbps",
@@ -131,7 +131,7 @@ public static partial class Playback
     };
 
     /// <summary>
-    /// Reads play's request as MSFP reads it (MSFP Media playing 2): a
+    /// Reads play's request as MSFP reads it (OMLP playing 2): a
     /// <see cref="PlayReader"/> of the purposes play, download and scan,
     /// refusing a capability list (400). See <see cref="PlayReader.Read(ReadOnlySpan{byte}, out JsonObject)"/>.
     /// </summary>
@@ -152,7 +152,7 @@ public static partial class Playback
         new PlayReader { Playable = playable }.Read(body, out members);
 
     // Reads delivery, mediaType and transcode: a request's, or an entry of
-    // a refusal's instead (MSFP Media base 4). Empty says burnSubtitle was
+    // a refusal's instead (OMLP base 4). Empty says burnSubtitle was
     // "" or not a string (malformed, refused at step 4).
     internal static (string Delivery, string? MediaType, TranscodeTargets? Targets, bool Empty) ReadDelivery(JsonObject o)
     {
@@ -193,12 +193,12 @@ public static partial class Playback
         return (delivery, mediaType, targets, emptyTrack);
     }
 
-    // The members a queue entry may carry of a request (MSFP Media music 5.2).
+    // The members a queue entry may carry of a request (OMLP music 5.2).
     private static readonly string[] EntryMembers = ["title", "versionId", "delivery", "mediaType", "transcode"];
 
     /// <summary>
     /// What the owning server starts for one entry of a request's queue
-    /// (MSFP Media playing 2.1, MSFP Media music 5.2), read as a play is
+    /// (OMLP playing 2.1, OMLP music 5.2), read as a play is
     /// (<see cref="ReadPlay(ReadOnlySpan{byte}, Func{string, bool}?)"/>): the
     /// entry's title and versionId (without one, its first copy), its own
     /// delivery with its own mediaType or transcode, or without one the
@@ -249,7 +249,7 @@ public static partial class Playback
         return ReadPlay(System.Text.Encoding.UTF8.GetBytes(o.ToJsonString()), playable);
     }
 
-    // Reads a transcode object (MSFP Media playing 2.7, MSFP Media video 5.1):
+    // Reads a transcode object (OMLP playing 2.7, OMLP video 5.1):
     // its codecs and range tokens (an unknown one is refused at step 7,
     // 409; copy is a token), its
     // numbers of their steps, else refused; Empty says burnSubtitle was "" or not a string
@@ -313,7 +313,7 @@ public static partial class Playback
     internal static PlayRefusal BadPlay(string why) => new(400, ProblemInvalid, why);
 
     // Reads body as a request's object: I-JSON, an object, with no null
-    // anywhere in the members known (MSFP Media base 2.2).
+    // anywhere in the members known (OMLP base 2.2).
     internal static JsonObject RequestObject(ReadOnlySpan<byte> body, IEnumerable<string> known)
     {
         try
@@ -361,7 +361,7 @@ public static partial class Playback
 }
 
 /// <summary>
-/// Reads play's requests for a carrier (MSFP Media playing 2): the titles
+/// Reads play's requests for a carrier (OMLP playing 2): the titles
 /// play takes (<see cref="Playable"/>; null: <see cref="TitleKey.TryParse"/>'s),
 /// the purposes the carrier takes (<see cref="Purposes"/>; null: MSFP's,
 /// play, download and scan), and whether it takes a capability list
@@ -376,7 +376,7 @@ public sealed record PlayReader
     /// <summary>The purposes the carrier takes; null: play, download and scan.</summary>
     public IReadOnlyList<string>? Purposes { get; init; }
 
-    /// <summary>Whether the carrier takes a capability list (MSFP Media playing 2.8); MSFP never does.</summary>
+    /// <summary>Whether the carrier takes a capability list (OMLP playing 2.8); MSFP never does.</summary>
     public bool Capabilities { get; init; }
 
     /// <summary>Reads play's request, as <see cref="Read(ReadOnlySpan{byte}, out JsonObject)"/>.</summary>
@@ -384,10 +384,10 @@ public sealed record PlayReader
     public PlayRequest Read(ReadOnlySpan<byte> body) => Read(body, out _);
 
     /// <summary>
-    /// Reads play's request as step 1 of MSFP Media playing 2.2 checks it:
+    /// Reads play's request as step 1 of OMLP playing 2.2 checks it:
     /// an I-JSON object; title a key <see cref="Playable"/> says play takes;
     /// purpose of the carrier's list; delivery a token and mediaType a media
-    /// type (MSFP Media base 3: an unknown value is kept, and refused at
+    /// type (OMLP base 3: an unknown value is kept, and refused at
     /// step 7 by <see cref="Playback.RefuseDelivery"/>), mediaType with
     /// delivery remux only, and then required; a transcode object with
     /// delivery transcode only, its codecs and range tokens (copy among
@@ -399,7 +399,7 @@ public sealed record PlayReader
     /// container, languages and subtitleTrack of earlier drafts among them)
     /// are ignored, whatever they hold. Track IDs are checked later, at step
     /// 4 (<see cref="PlayRequest.TrackIdsOk"/>); a music track's
-    /// burnSubtitle is ignored, whatever it holds (MSFP Media music 5).
+    /// burnSubtitle is ignored, whatever it holds (OMLP music 5).
     /// Music's queue is left to
     /// <see cref="Music.CheckQueue"/>, from <paramref name="members"/>.
     /// </summary>
@@ -425,7 +425,7 @@ public sealed record PlayReader
 
         var (delivery, mediaType, targets, badBurn) = Playback.ReadDelivery(o);
         // A track's burnSubtitle is ignored, whatever it holds: there is no
-        // picture to burn it into (MSFP Media music 5).
+        // picture to burn it into (OMLP music 5).
         if (targets is not null && MusicKey.Is(title, "track"))
         {
             targets = targets with { BurnSubtitle = "" };
@@ -492,7 +492,7 @@ public sealed record PlayReader
 
 /// <summary>
 /// An owning server's refusal of a play, a progress or a stop: the status
-/// and the problem type of its signed body (MSFP Media playing 2.2, 3 and 4).
+/// and the problem type of its signed body (OMLP playing 2.2, 3 and 4).
 /// </summary>
 public sealed class PlayRefusal : Exception
 {
@@ -519,7 +519,7 @@ public sealed class PlayRefusal : Exception
 }
 
 /// <summary>
-/// A play's transcode object (MSFP Media playing 2.7, MSFP Media video 5.1):
+/// A play's transcode object (OMLP playing 2.7, OMLP video 5.1):
 /// each target left out ("" or 0) takes the baseline's value
 /// (<see cref="WithBaseline(bool, bool)"/>).
 /// </summary>
@@ -546,11 +546,11 @@ public sealed record TranscodeTargets
     /// <summary>The picture's range, a token: sdr (tone-mapped to SDR, 8-bit, BT.709, the default) or keep (the copy's transfer and primaries kept, 10-bit); ignored with video copy.</summary>
     public string Range { get; init; } = "";
 
-    /// <summary>Whether it names a download's size (MSFP Media playing 6): maxHeight, maxBitrateKbps or both.</summary>
+    /// <summary>Whether it names a download's size (OMLP playing 6): maxHeight, maxBitrateKbps or both.</summary>
     public bool Sized => MaxHeight != 0 || MaxBitrateKbps != 0;
 
     /// <summary>
-    /// The targets the owning server converts to (MSFP Media playing 2.7):
+    /// The targets the owning server converts to (OMLP playing 2.7):
     /// these, those left out taking the baseline's values (videoCodec
     /// <see cref="Names.BaselineVideoCodec"/>, range sdr, audioCodec
     /// <see cref="Names.BaselineAudioCodec"/>, audioChannels
@@ -566,7 +566,7 @@ public sealed record TranscodeTargets
     /// <summary>
     /// <see cref="WithBaseline(bool)"/> for a copy that may have no audio
     /// track (<paramref name="hasAudio"/> false): its audio targets are then
-    /// ignored, dropped (MSFP Media playing 2.7).
+    /// ignored, dropped (OMLP playing 2.7).
     /// </summary>
     public TranscodeTargets WithBaseline(bool hasVideo, bool hasAudio)
     {
@@ -628,7 +628,7 @@ public sealed record PlayRequest
     public long StartPositionMs { get; init; }
 
     /// <summary>
-    /// What a delivery transcode converts to (MSFP Media playing 2.7): the
+    /// What a delivery transcode converts to (OMLP playing 2.7): the
     /// request's targets, a transcode object left out included, those left
     /// out taking the baseline's values (<see cref="TranscodeTargets.WithBaseline(bool, bool)"/>);
     /// null for any other delivery.
@@ -639,7 +639,7 @@ public sealed record PlayRequest
     /// <summary>
     /// <see cref="TargetsServed(bool)"/> for a copy that may have no audio
     /// track (<paramref name="hasAudio"/> false): its audio targets are then
-    /// ignored, dropped (MSFP Media playing 2.7).
+    /// ignored, dropped (OMLP playing 2.7).
     /// </summary>
     /// <param name="hasVideo">Whether the copy has video.</param>
     /// <param name="hasAudio">Whether the copy has the audio track played.</param>
@@ -664,7 +664,7 @@ public sealed record PlayRequest
     public string Replaces { get; init; } = "";
 
     /// <summary>
-    /// The device's capability list (MSFP Media playing 2.8), read only by a
+    /// The device's capability list (OMLP playing 2.8), read only by a
     /// carrier that takes it (<see cref="PlayReader.Capabilities"/>); null
     /// otherwise. MSFP refuses it, and the engine never sends one.
     /// </summary>
@@ -676,7 +676,7 @@ public sealed record PlayRequest
 
     /// <summary>
     /// Whether the request's track IDs have their forms, as step 4 of
-    /// MSFP Media playing 2.2 checks them once the copy is chosen: audioTrack
+    /// OMLP playing 2.2 checks them once the copy is chosen: audioTrack
     /// a&lt;n&gt;, transcode.burnSubtitle s&lt;n&gt;; n from 0 to 999 without
     /// leading zeros.
     /// </summary>
@@ -686,7 +686,7 @@ public sealed record PlayRequest
         (Transcode is not { BurnSubtitle.Length: > 0 } t || Playback.TryTrackId(t.BurnSubtitle, 's', out _));
 
     /// <summary>
-    /// The cap of MSFP Media playing 2.2, step 6, for a play: the lowest
+    /// The cap of OMLP playing 2.2, step 6, for a play: the lowest
     /// non-zero of the request's maxBitrateKbps and its transcode's, the
     /// owning server's own cap and the pairing's bitrateKbps; 0, no cap,
     /// without any. A download's and a scan's aren't capped so (sections 7

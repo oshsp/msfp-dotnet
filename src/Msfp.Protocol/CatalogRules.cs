@@ -6,19 +6,19 @@ using System.Text.Json.Nodes;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// The catalog part's own rules (MSFP Media listing 3 and 4), shared by
+/// The catalog part's own rules (OMLP listing 3 and 4), shared by
 /// the content parts: pages bounded by size, the opaque parts of title
 /// keys, the description of a local title, and its image.
 /// </summary>
 public static class CatalogRules
 {
-    /// <summary>How many keys a page of titles holds at most: titles and gone together in a changes answer (MSFP Media listing 3.1).</summary>
+    /// <summary>How many keys a page of titles holds at most: titles and gone together in a changes answer (OMLP listing 3.1).</summary>
     public const int MaxPageTitles = 5000;
 
-    /// <summary>How many bytes of JSON a page's answer body holds at most, 3 MiB (MSFP Media listing 3.1).</summary>
+    /// <summary>How many bytes of JSON a page's answer body holds at most, 3 MiB (OMLP listing 3.1).</summary>
     public const int MaxPageBytes = 3 << 20;
 
-    /// <summary>How many bytes after, and so next, holds at most (MSFP Media listing 3.1).</summary>
+    /// <summary>How many bytes after, and so next, holds at most (OMLP listing 3.1).</summary>
     public const int MaxAfter = 512;
 
     /// <summary>
@@ -30,7 +30,7 @@ public static class CatalogRules
     public const int PageReserve = 1024;
 
     /// <summary>
-    /// The caller's stop rule (MSFP Media listing 3.1): it asks for the next
+    /// The caller's stop rule (OMLP listing 3.1): it asks for the next
     /// page, with <paramref name="next"/> as after, only when next is set (an
     /// absent one is null or "") and greater than its <paramref name="after"/>
     /// in byte order. A short page with a next is no end.
@@ -117,7 +117,7 @@ public static class CatalogRules
 
     /// <summary>
     /// Reads a local title's description from the title's JSON object, within
-    /// <paramref name="bounds"/> (MSFP Media listing 4.3): name cleaned as
+    /// <paramref name="bounds"/> (OMLP listing 4.3): name cleaned as
     /// <see cref="Music.CleanText"/> does, a name that isn't a string counting
     /// as absent; a year that isn't an integer in range, and an image that
     /// isn't a boolean, absent. An owning server cleans its names the same
@@ -160,7 +160,7 @@ public static class CatalogRules
     }
 
     /// <summary>
-    /// The owning server's answer to an image call (MSFP Media listing 4.4), in
+    /// The owning server's answer to an image call (OMLP listing 4.4), in
     /// the spec's order: 404 not-supported when no content part with local
     /// titles is on between the two servers (<paramref name="on"/> says, for
     /// <see cref="Versions.PartVideo"/> and <see cref="Versions.PartMusic"/>),
@@ -220,7 +220,7 @@ public static class CatalogRules
     /// <summary>
     /// The URL of a local title's image a viewer's server builds from the
     /// ticket of image's answer: &lt;stream root&gt;&lt;ticket&gt;/image
-    /// (MSFP Media listing 4.4, MSFP Media fetching 1). The ticket works for 10
+    /// (OMLP listing 4.4, OMLP fetching 1). The ticket works for 10
     /// minutes, for that URL only, and is no playback.
     /// </summary>
     public static string ImageUrl(string root, string ticket) => MediaUrls.Image(root, ticket);
@@ -229,7 +229,7 @@ public static class CatalogRules
     public static byte[] WriteImageAnswer(string ticket) => JsonOut.Object(o => o.String("ticket", ticket));
 
     /// <summary>
-    /// Reads an image call's answer (MSFP Media listing 4.4): {"ticket"}, the
+    /// Reads an image call's answer (OMLP listing 4.4): {"ticket"}, the
     /// ticket of an ID's form (<see cref="Playback.Id"/>); the viewer's server
     /// builds the URL itself (<see cref="ImageUrl"/>). Unknown members (the
     /// url of earlier drafts among them) are ignored. False refuses the
@@ -259,10 +259,10 @@ public static class CatalogRules
         return true;
     }
 
-    /// <summary>How many bytes a local title's image holds at most, 1 MiB; an image of exactly that size is accepted (MSFP Media listing 4.4).</summary>
+    /// <summary>How many bytes a local title's image holds at most, 1 MiB; an image of exactly that size is accepted (OMLP listing 4.4).</summary>
     public const int MaxImageBytes = 1 << 20;
 
-    /// <summary>How many pixels wide and tall a local title's image is at most (MSFP Media listing 4.4).</summary>
+    /// <summary>How many pixels wide and tall a local title's image is at most (OMLP listing 4.4).</summary>
     public const int MaxImageSide = 4096;
 
     /// <summary>A JPEG image, as <see cref="TryCheckImage(ReadOnlySpan{byte}, out string, out string)"/> gives its format.</summary>
@@ -273,7 +273,7 @@ public static class CatalogRules
 
     /// <summary>
     /// Checks a local title's image, read whole, before it is decoded
-    /// (MSFP Media listing 4.4): within <see cref="MaxImageBytes"/>, a JPEG or a
+    /// (OMLP listing 4.4): within <see cref="MaxImageBytes"/>, a JPEG or a
     /// PNG by its content, whatever its Content-Type, whose header (a PNG's
     /// IHDR, a JPEG's frame header) gives a width and a height of 1 to
     /// <see cref="MaxImageSide"/>; a JPEG of height 0, left to a DNL marker,
@@ -522,7 +522,7 @@ public sealed record DescriptionBounds(bool NameRequired, int MaxName, int MinYe
 public sealed record LocalDescription(string Name, int Year, bool Image);
 
 /// <summary>
-/// A titles request (MSFP Media listing 3), as a source reads it
+/// A titles request (OMLP listing 3), as a source reads it
 /// (<see cref="Read"/>) and a caller sends it (<see cref="ToJson"/>).
 /// <see cref="Libraries"/> null is every library the caller may see;
 /// <see cref="Filter"/> narrows the listing (listing 3.6).
@@ -544,7 +544,7 @@ public sealed record TitlesRequest
     public long Since { get; init; }
 
     /// <summary>
-    /// Reads a titles request as a source does (MSFP Media listing 3 and
+    /// Reads a titles request as a source does (OMLP listing 3 and
     /// 3.6): an I-JSON object, null in none of its members; libraries, when
     /// present, an array of strings; kind a token; under a string of at most
     /// <see cref="CatalogRules.MaxAfter"/> bytes; after a string of at most
@@ -642,7 +642,7 @@ public sealed record TitlesRequest
 
     /// <summary>
     /// Whether a caller may ask with since the seq of an earlier reading
-    /// made with <paramref name="prev"/> (MSFP Media listing 3.2): only when
+    /// made with <paramref name="prev"/> (OMLP listing 3.2): only when
     /// libraries is the same set (or absent in both), kind is the same, and
     /// neither has under.
     /// </summary>
@@ -661,7 +661,7 @@ public sealed record TitlesRequest
 }
 
 /// <summary>
-/// A titles request's filters (MSFP Media listing 3.6): <see cref="Kind"/>
+/// A titles request's filters (OMLP listing 3.6): <see cref="Kind"/>
 /// ("" for none) and <see cref="Under"/> (when <see cref="HasUnder"/>: a
 /// title key, compared as an exact string). The default filter lists every
 /// title.
@@ -682,13 +682,13 @@ public sealed record TitleFilter
 
     /// <summary>
     /// Whether a source may answer the request with changes only, as far as
-    /// its filters go (MSFP Media listing 3.2): never with under, whose
+    /// its filters go (OMLP listing 3.2): never with under, whose
     /// answer is always the whole list.
     /// </summary>
     public bool Changes => !HasUnder;
 
     /// <summary>
-    /// Whether a title passes the filter (MSFP Media listing 3.6): its key
+    /// Whether a title passes the filter (OMLP listing 3.6): its key
     /// names <see cref="Kind"/>, when given; and, with under, it is directly
     /// under that title: a film's extras; a series' seasons, extras and
     /// episodes keyed by an absolute number; a season's episodes, those
@@ -764,7 +764,7 @@ public sealed record TitleFilter
 }
 
 /// <summary>
-/// What a filter reads of a title (MSFP Media listing 3.6): its key; an
+/// What a filter reads of a title (OMLP listing 3.6): its key; an
 /// episode's place.season (null when it has none); a track's album key; an
 /// album's artists' keys.
 /// </summary>

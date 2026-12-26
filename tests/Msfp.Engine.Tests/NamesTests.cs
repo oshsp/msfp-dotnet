@@ -8,7 +8,7 @@ namespace Msfp.Tests;
 // attributes it fills (msfp-go's names_test.go).
 public sealed class NamesTests
 {
-    // The names served under a ticket (MSFP Media's fetching.json names,
+    // The names served under a ticket (OMLP's fetching.json names,
     // fetching 1 and 4.2, and MSFP's media.json names, the scan ticket of MSFP
     // media 4.2): exactly those its answer opened, 404 past the counts.
     [Fact]
@@ -78,7 +78,7 @@ public sealed class NamesTests
     }
 
     // The master playlist's attributes the copy's facts tell, filled when the
-    // host leaves them out (MSFP Media fetching 3.1).
+    // host leaves them out (OMLP fetching 3.1).
     [Fact]
     public void MasterAttributes()
     {

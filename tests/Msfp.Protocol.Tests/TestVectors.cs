@@ -4,8 +4,8 @@ namespace Msfp.Protocol.Tests;
 
 /// <summary>
 /// The specs' vectors, by their path under testdata: msfp/v0 holds copies of
-/// msfp-spec/vectors/v0 (MSFP's), media/v0 copies of msfp-media/vectors/v0
-/// (MSFP Media's).
+/// msfp-spec/vectors/v0 (MSFP's), media/v0 copies of omlp/vectors/v0
+/// (OMLP's).
 /// </summary>
 internal static class TestVectors
 {

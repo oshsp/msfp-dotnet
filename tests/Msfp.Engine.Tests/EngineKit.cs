@@ -459,7 +459,7 @@ internal sealed class TestServer : IDisposable
 
 internal static class Vectors
 {
-    /// <summary>A vector file by its path under testdata: msfp/v0 (msfp-spec's vectors/v0) or media/v0 (msfp-media's).</summary>
+    /// <summary>A vector file by its path under testdata: msfp/v0 (msfp-spec's vectors/v0) or media/v0 (omlp's).</summary>
     public static JsonObject Load(string name) =>
         JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "testdata", name)))!.AsObject();
 

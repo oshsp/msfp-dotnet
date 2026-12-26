@@ -4,11 +4,11 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol.Tests;
 
-// MSFP Media's additions to playing and listing (msfp-go's
+// OMLP's additions to playing and listing (msfp-go's
 // wire/media_language_test.go): progressSeconds, paused, replaces, the
 // capability list as MSFP refuses it and as a player's carrier reads it,
 // target-refused, the language's refusals and instead, the titles request
-// and its filters, msfpMedia in discovery.
+// and its filters, omlp in discovery.
 public sealed class MediaLanguageTests
 {
     [Theory]
@@ -189,7 +189,7 @@ public sealed class MediaLanguageTests
             (409, "something-new", true, Problems.MeansBusy), (409, "", true, Problems.MeansBusy), (410, "x", false, Problems.MeansStopped),
             (400, "x", false, Problems.MeansBadAsk), (429, "", false, Problems.MeansBusy), (503, Playback.ProblemUnreachable, true, Problems.MeansBusy),
             (500, "", false, Problems.MeansBusy), (404, Problems.NotSupported, true, Problems.MeansOther), (418, "", true, Problems.MeansOther),
-            // On play, a 500 is read as not playable (MSFP Media base 4,
+            // On play, a 500 is read as not playable (OMLP base 4,
             // playing 2.5); elsewhere, temporary.
             (500, Problems.Internal, true, Problems.MeansNotPlayable), (500, "", true, Problems.MeansNotPlayable),
             (500, Problems.Internal, false, Problems.MeansBusy),
@@ -308,11 +308,11 @@ public sealed class MediaLanguageTests
     }
 
     [Fact]
-    public void DiscoveryMsfpMedia()
+    public void DiscoveryOmlp()
     {
-        Assert.Equal(new[] { 0, 1 }, Discovery.Read("""{"core":[0],"msfpMedia":[0,"x",1,1]}"""u8).MsfpMedia);
-        Assert.Null(Discovery.Read("""{"core":[0]}"""u8).MsfpMedia);
-        Assert.Throws<ProtocolException>(() => Discovery.Read("""{"msfpMedia":0}"""u8));
+        Assert.Equal(new[] { 0, 1 }, Discovery.Read("""{"core":[0],"omlp":[0,"x",1,1]}"""u8).Omlp);
+        Assert.Null(Discovery.Read("""{"core":[0]}"""u8).Omlp);
+        Assert.Throws<ProtocolException>(() => Discovery.Read("""{"omlp":0}"""u8));
     }
 
     // The titles request as the owning server reads it (listing.json,

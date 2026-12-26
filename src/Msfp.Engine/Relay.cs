@@ -5,7 +5,7 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// Media, on the viewer's side (MSFP Media fetching 2 and 3, MSFP
+// Media, on the viewer's side (OMLP fetching 2 and 3, MSFP
 // Media video 6): the relay. The host's viewer route maps its own URL to a MediaPath
 // and calls FetchAsync; the engine fetches from the peer's stream root with
 // the playback's ticket, which never leaves the engine, and checks
@@ -14,7 +14,7 @@ public sealed partial class MsfpEngine
 {
     // The reading whole of a playlist, a subtitle part, a PGS part, a font
     // or a sheet gets 2 minutes; 4 of them (and 4 sheets) are held in memory at
-    // once across the server (MSFP Media fetching 2.4). A media fetch waits a
+    // once across the server (OMLP fetching 2.4). A media fetch waits a
     // minute at most for the peer's headers.
     private static readonly TimeSpan SmallReadTime = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan MediaHeaderTime = TimeSpan.FromSeconds(60);
@@ -225,7 +225,7 @@ public sealed partial class MsfpEngine
     }
 
     // The folder of a stream of a playback on a peer, under its base: its
-    // own, or a queue entry's (MSFP Media fetching 1).
+    // own, or a queue entry's (OMLP fetching 1).
     private static string EntryBase(int entry) => entry == 0 ? "" : "queue/" + (entry - 1).ToString(CultureInfo.InvariantCulture) + "/";
 
     // The name fetched under the peer's stream base for path; null for what
@@ -318,7 +318,7 @@ public sealed partial class MsfpEngine
 
     // Fetches a URL of a peer's stream: a plain GET, nothing but Range, over
     // a connection that needs a trusted or named certificate; refused for its
-    // certificate, a hello, then once more (MSFP Media fetching 2). The URL holds
+    // certificate, a hello, then once more (OMLP fetching 2). The URL holds
     // the ticket: it is never logged.
     private async Task<HttpResponseMessage> RelayGetAsync(PeerRecord p, string url, string range, CancellationToken ct)
     {
@@ -350,7 +350,7 @@ public sealed partial class MsfpEngine
         }
     }
 
-    // Whether a 206 answers the range asked (MSFP Media fetching 2.1), and its
+    // Whether a 206 answers the range asked (OMLP fetching 2.1), and its
     // length and its Content-Range.
     private static (long Length, string ContentRange)? PartialLength(ResponseHeaders h, ByteRange want)
     {
@@ -471,7 +471,7 @@ public sealed partial class MsfpEngine
         }
 
         (output as IETagSink)?.SetETag(ent.Etag);
-        // The copy's own mediaType, from the catalog (MSFP Media fetching 3).
+        // The copy's own mediaType, from the catalog (OMLP fetching 3).
         output.Start(status, Media.RelayFileType(ent.MediaType), length, contentRange);
         await using var body = watch(await res.Content.ReadAsStreamAsync(ct).ConfigureAwait(false));
         try
@@ -595,7 +595,7 @@ public sealed partial class MsfpEngine
     // Relays what is read whole: playlists checked and kept to the subset,
     // complete, their renditions the playback's audio tracks; WebVTT and ASS
     // rebuilt; PGS checked; fonts checked; sheets checked and re-encoded
-    // (MSFP Media fetching 3.1, MSFP Media video 6.2 to 6.6).
+    // (OMLP fetching 3.1, OMLP video 6.2 to 6.6).
     private async Task RelaySmallAsync(RemotePlay rm, MediaPath path, HttpResponseMessage res, IResponseSink output, Func<Stream, Stream> watch,
         CancellationToken ct)
     {
@@ -711,7 +711,7 @@ internal static class Jpeg
 {
     /// <summary>
     /// Whether a sheet is a JPEG (by its content, whatever its Content-Type)
-    /// no larger than the layout's full sheet (MSFP Media video 6.2): its
+    /// no larger than the layout's full sheet (OMLP video 6.2): its
     /// first frame header read, nothing decoded.
     /// </summary>
     public static bool Fits(ReadOnlySpan<byte> b, int maxWidth, int maxHeight) =>

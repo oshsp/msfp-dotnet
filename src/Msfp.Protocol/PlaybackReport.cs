@@ -1,6 +1,6 @@
 namespace Msfp.Protocol;
 
-// progress and stop (MSFP Media playing 3, 4, 5 and 6, MSFP
+// progress and stop (OMLP playing 3, 4, 5 and 6, MSFP
 // Media music 5.2): how an owning server reads them, and what they do to the
 // playback they name.
 public static partial class Playback
@@ -11,7 +11,7 @@ public static partial class Playback
     /// <summary>The call stop.</summary>
     public const string CallStop = "stop";
 
-    /// <summary>How long before the owning server's clock a report's at may be (MSFP Media playing 3).</summary>
+    /// <summary>How long before the owning server's clock a report's at may be (OMLP playing 3).</summary>
     public static readonly TimeSpan AtBefore = TimeSpan.FromDays(30);
 
     /// <summary>How long after the owning server's clock a report's at may be.</summary>
@@ -19,7 +19,7 @@ public static partial class Playback
 
     private static readonly string[] ReportMembers = ["id", "positionMs", "at", "title"];
 
-    // progress knows paused too (MSFP Media playing 3); stop doesn't.
+    // progress knows paused too (OMLP playing 3); stop doesn't.
     private static readonly string[] ProgressMembers = ["id", "positionMs", "at", "title", "paused"];
 
     /// <summary>
@@ -31,7 +31,7 @@ public static partial class Playback
     /// from now − <see cref="AtBefore"/> to now + <see cref="AtAfter"/> (Unix
     /// seconds), a title that isn't a string or is empty (malformed,
     /// before the playback's state), and for progress a paused
-    /// that isn't a boolean (MSFP Media playing 3). Whether title is the
+    /// that isn't a boolean (OMLP playing 3). Whether title is the
     /// playback's is <see cref="PlaybackState.Apply"/>'s. Unknown members
     /// (paused in a stop among them) are ignored.
     /// </summary>
@@ -73,7 +73,7 @@ public static partial class Playback
         var title = Text(o, "title");
         if (title is { Length: 0 })
         {
-            throw BadPlay("title is empty"); // a malformed body, before the playback's state (MSFP Media playing 3)
+            throw BadPlay("title is empty"); // a malformed body, before the playback's state (OMLP playing 3)
         }
 
         return new PlayReport
@@ -89,7 +89,7 @@ public static partial class Playback
         };
     }
 
-    /// <summary>A playback given and not yet used (MSFP Media playing 5).</summary>
+    /// <summary>A playback given and not yet used (OMLP playing 5).</summary>
     public const string StateStarted = "started";
 
     /// <summary>A playback in use.</summary>
@@ -138,7 +138,7 @@ public sealed record PlayReport
     /// <summary>Whether the request said title: an empty one is a title neither the playback's nor of its queue (400).</summary>
     public bool TitleSaid { get; init; }
 
-    /// <summary>A progress's: the viewer has paused (MSFP Media playing 3); false while playing, and for a stop.</summary>
+    /// <summary>A progress's: the viewer has paused (OMLP playing 3); false while playing, and for a stop.</summary>
     public bool Paused { get; init; }
 }
 
@@ -176,7 +176,7 @@ public sealed record PlaybackState
     /// <summary>
     /// What report <paramref name="r"/> (of <paramref name="call"/>, read by
     /// <see cref="Playback.ReadReport"/>) does to the playback at
-    /// <paramref name="now"/> (MSFP Media playing 3, 4, 5 and 6). A playback
+    /// <paramref name="now"/> (OMLP playing 3, 4, 5 and 6). A playback
     /// of another pairing, or unknown: 410 playback-stopped to progress,
     /// unchanged to stop. A title neither the playback's nor of its queue:
     /// 400. An ended playback: 410 to progress, unchanged to stop, except a

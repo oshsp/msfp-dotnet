@@ -35,7 +35,7 @@ public sealed partial class MsfpEngine
 {
     /// <summary>
     /// The headers every media answer carries, relayed or served under a
-    /// ticket (MSFP Media fetching 3): its type never guessed, nothing in it
+    /// ticket (OMLP fetching 3): its type never guessed, nothing in it
     /// run, whatever a peer put in it. The engine gives them to a sink that
     /// implements <see cref="IHeaderSink"/>; a host with another sets them
     /// itself.
@@ -237,7 +237,7 @@ internal sealed class FileSink(IResponseSink inner, CancellationToken ct, string
     }
 }
 
-// Media, on the owning side (MSFP Media fetching, MSFP media sections 1 to 4, MSFP Media video 6):
+// Media, on the owning side (OMLP fetching, MSFP media sections 1 to 4, OMLP video 6):
 // the stream routes of peers' tickets. Every request is checked before the
 // host serves a byte: the ticket, live and of a pairing still paired, and of
 // a kind that opens that URL; GET only (HEAD and the rest 405); no query; no
@@ -248,7 +248,7 @@ internal sealed class FileSink(IResponseSink inner, CancellationToken ct, string
 // subset, its subtitles and fonts rebuilt or checked, before they leave.
 public sealed partial class MsfpEngine
 {
-    // Bounds of the fetches at once on a peer's tickets (MSFP Media fetching 2.4):
+    // Bounds of the fetches at once on a peer's tickets (OMLP fetching 2.4):
     // per ticket and per peer, each with a queue as long, waited in for 10
     // seconds at most.
     private const int FetchesPerPlayback = 8;
@@ -309,7 +309,7 @@ public sealed partial class MsfpEngine
         }
 
         // HEAD and the rest get 405 on every media URL, whatever its ticket:
-        // live, ended, or never given (MSFP Media fetching 2.2).
+        // live, ended, or never given (OMLP fetching 2.2).
         if ((name == "image" || MediaPath.TryParse(name, out _)) && MediaMethod(request, output) is { } refused)
         {
             return refused;
@@ -330,7 +330,7 @@ public sealed partial class MsfpEngine
         if (pb is not null && EndIfDue(pb))
         {
             // Past its idle limit or its life: ended now, its ticket works no
-            // more (MSFP Media playing 5).
+            // more (OMLP playing 5).
             pb = null;
         }
 
@@ -459,7 +459,7 @@ public sealed partial class MsfpEngine
     }
 
     // Whether a media request is as a viewer's server sends it: no query,
-    // none of a browser's headers (MSFP media section 1, MSFP Media fetching 2): a browser must never
+    // none of a browser's headers (MSFP media section 1, OMLP fetching 2): a browser must never
     // use a peer's ticket.
     private static bool PlainMediaRequest(MsfpRequest request)
     {
@@ -469,7 +469,7 @@ public sealed partial class MsfpEngine
     }
 
     // What a request asks of a peer's playback here: false for anything its
-    // ticket doesn't open (MSFP Media fetching 4.2, MSFP media section 4: a scan's opens the file only; a
+    // ticket doesn't open (OMLP fetching 4.2, MSFP media section 4: a scan's opens the file only; a
     // download's the stream, its subtitles and fonts; a queue entry's stream
     // a play's only) or the playback doesn't serve (another protocol's names,
     // a playlist or segment no playlist served gave, a queue entry it hasn't,
@@ -493,7 +493,7 @@ public sealed partial class MsfpEngine
 
                 if (path.Kind is MediaKind.Playlist or MediaKind.Segment)
                 {
-                    // Exactly the names its playlists gave (MSFP Media fetching 1).
+                    // Exactly the names its playlists gave (OMLP fetching 1).
                     lock (pb.Names)
                     {
                         return entry.Protocol == "hls" && pb.Names.Contains(path.Entry.ToString(CultureInfo.InvariantCulture) + "/" + path.Name);
@@ -517,7 +517,7 @@ public sealed partial class MsfpEngine
     }
 
     // Serves the file of a playback, or of a queue entry, by byte ranges
-    // (MSFP Media fetching 2.1, 3.2 and 4.3, MSFP media section 4.2): its exact size and etag, 206
+    // (OMLP fetching 2.1, 3.2 and 4.3, MSFP media section 4.2): its exact size and etag, 206
     // for a range it can satisfy, 416 with bytes */<size> for one it can't or
     // a malformed one; under a scan's ticket, a range only, at most 2 at
     // once, cut at the cap; a download's paced.
@@ -653,7 +653,7 @@ public sealed partial class MsfpEngine
     }
 
     // Serves a playlist the host made, once checked against MSFP's subset
-    // (MSFP Media fetching 3.1): complete, and in a master playlist audio
+    // (OMLP fetching 3.1): complete, and in a master playlist audio
     // renditions named by the copy's audio track IDs only. One the host made
     // outside it is refused, with a warning, rather than refused by every
     // peer.
@@ -771,7 +771,7 @@ public sealed partial class MsfpEngine
     }
 
     // Serves a preview sheet the host made, checked (a JPEG within the
-    // layout, MSFP Media video 6.2) and re-encoded with the SheetEncoder, so
+    // layout, OMLP video 6.2) and re-encoded with the SheetEncoder, so
     // that only its pixels leave: whatever else the host's file holds
     // (metadata, trailing bytes) stays here. One outside the layout isn't
     // sent. Sheets are offered only with a SheetEncoder (Register, previews).
@@ -862,7 +862,7 @@ public sealed partial class MsfpEngine
 
     // Notes font n of a copy, of size bytes, among those a playback served or
     // relayed (sizes, by index), and says whether they stay within 64 MiB in
-    // all (MSFP Media video 6.6): a font past that isn't served, and isn't
+    // all (OMLP video 6.6): a font past that isn't served, and isn't
     // noted.
     internal static bool FontsWithin(Dictionary<int, int> sizes, int n, int size)
     {
@@ -886,7 +886,7 @@ public sealed partial class MsfpEngine
 
     // Serves what is read whole: a stretch or a whole text track, rebuilt as
     // WebVTT or ASS; a stretch of a picture track, checked as PGS; a font,
-    // checked (MSFP Media video 6.3 to 6.6). What the host made outside MSFP's
+    // checked (OMLP video 6.3 to 6.6). What the host made outside MSFP's
     // rules isn't sent.
     private async Task<StreamOutcome> ServeSmallAsync(LivePlayback pb, MediaPath path, IResponseSink output, CancellationToken ct)
     {
@@ -965,7 +965,7 @@ public sealed partial record MediaPath
     /// "trickplay/&lt;n&gt;", "queue/&lt;n&gt;/file",
     /// "queue/&lt;n&gt;/master.m3u8" or "queue/&lt;n&gt;/&lt;name&gt;", or a
     /// bare name, a playlist when it ends in .m3u8 and a segment otherwise.
-    /// Each part is checked as MSFP Media fetching 1 says, compared as sent:
+    /// Each part is checked as OMLP fetching 1 says, compared as sent:
     /// nothing decoded; false for anything else. A host's viewer route
     /// serves playlists unchanged this way: their bare names resolve under
     /// it. Go's ParseMediaPath.
@@ -1075,7 +1075,7 @@ public sealed partial record MediaPath
 public sealed partial record ByteRange
 {
     /// <summary>
-    /// Reads a Range header of MSFP Media fetching 2.1: one range of bytes in
+    /// Reads a Range header of OMLP fetching 2.1: one range of bytes in
     /// one of three forms, each number 1 to 15 digits; never several ranges,
     /// "bytes=-" or "bytes=-0", nor a first byte past the last. Go's
     /// ParseRange.

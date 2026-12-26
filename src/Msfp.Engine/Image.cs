@@ -8,18 +8,18 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// The image of a local title (MSFP Media listing 4.4, MSFP
+// The image of a local title (OMLP listing 4.4, MSFP
 // Media fetching 3.4 and 4.2): the image call, served with a ticket of its own that opens that
 // image only for 10 minutes, and asked for as a viewer, the image checked
 // and re-encoded before the host gets it.
 //
-// The short tickets of MSFP Media fetching 4.2, of an image call and of a
+// The short tickets of OMLP fetching 4.2, of an image call and of a
 // previews call (Previews.cs), are kept here, apart from playbacks'.
 public sealed partial class MsfpEngine
 {
     internal const string CallImage = "image";
 
-    // How long an image ticket works (MSFP Media fetching 4.2).
+    // How long an image ticket works (OMLP fetching 4.2).
     private static readonly TimeSpan ImageTicketTime = TimeSpan.FromMinutes(10);
 
     // What a short ticket opens, for one peer, for 10 minutes: of kind
@@ -107,7 +107,7 @@ public sealed partial class MsfpEngine
         return (JsonNode.Parse(raw)?["image"] is JsonValue v && v.TryGetValue<bool>(out var image) && image ? t : null, true);
     }
 
-    // Answers a paired peer's image call (MSFP Media listing 4.4): a ticket of
+    // Answers a paired peer's image call (OMLP listing 4.4): a ticket of
     // its own for a local title's image.
     private async Task<Answer> ImageAsync(CallRequest req, CancellationToken ct)
     {
@@ -152,7 +152,7 @@ public sealed partial class MsfpEngine
         });
         if (status == 404 && problem == ProblemType.NotFound && asked is not null && asked == key && !held)
         {
-            // A title no longer sent to it: gone if it was (MSFP Media base 4).
+            // A title no longer sent to it: gone if it was (OMLP base 4).
             return await NotHeldAsync(p, asked, ct).ConfigureAwait(false);
         }
 
@@ -169,7 +169,7 @@ public sealed partial class MsfpEngine
     }
 
     // Serves an image ticket's one URL, <ticket>/image, checked as every
-    // media request is (MSFP Media fetching 2), and the host's image checked before
+    // media request is (OMLP fetching 2), and the host's image checked before
     // it leaves: what a peer would refuse isn't sent. Null when ticket isn't
     // an image ticket.
     private async Task<StreamOutcome?> ServeImageAsync(MsfpRequest request, string ticket, string name, IResponseSink output, CancellationToken ct)
@@ -206,7 +206,7 @@ public sealed partial class MsfpEngine
         }
 
         // The pairing ended, or the title is no longer shared with it: the
-        // ticket works no more (MSFP Media fetching 4.2).
+        // ticket works no more (OMLP fetching 4.2).
         try
         {
             if ((await SharedImageAsync(p, it.Key, ct).ConfigureAwait(false)).Title is null)
@@ -258,7 +258,7 @@ public sealed partial class MsfpEngine
     /// <summary>
     /// Asks a peer for the image of one of its local titles kept here (a
     /// film, a series, an artist or an album whose description says it has
-    /// one: MSFP Media listing 4.4), fetches it under the answer's ticket,
+    /// one: OMLP listing 4.4), fetches it under the answer's ticket,
     /// checks it (<see cref="CatalogRules.TryCheckImage(ReadOnlySpan{byte}, out string, out string)"/>)
     /// and re-encodes it, so that only its pixels reach this server's people.
     /// The host keeps it, marked as the owner's, with the title, and asks
@@ -393,7 +393,7 @@ public sealed partial class MsfpEngine
     }
 
     // A peer's stream root: its address, its prefix and the stream route
-    // (MSFP Media fetching 1).
+    // (OMLP fetching 1).
     private static string PeerStreamRoot(PeerRecord p) =>
         p.Address + Discovery.Prefix(string.IsNullOrEmpty(p.Base) ? Discovery.DefaultBase : p.Base) + StreamRoute;
 }

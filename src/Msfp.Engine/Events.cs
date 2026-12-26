@@ -275,7 +275,7 @@ public sealed record CallsFailed(string Peer, string Name) : MsfpEvent
 /// <summary>
 /// A reading of a peer's titles ended: Titles kept (new or changed, for a
 /// reading of changes), or Error, why it failed; what was kept before a
-/// failed reading stays (MSFP Media listing 3.2).
+/// failed reading stays (OMLP listing 3.2).
 /// </summary>
 /// <param name="Peer">The peer's ID.</param>
 /// <param name="Name">Its name.</param>
@@ -308,7 +308,7 @@ public sealed record WantsGone(string Peer, string Name, IReadOnlyList<string> L
     public override string? PeerId => Peer;
 }
 
-/// <summary>A peer's playback of Title started here (MSFP Media playing 5), for the host's live view.</summary>
+/// <summary>A peer's playback of Title started here (OMLP playing 5), for the host's live view.</summary>
 /// <param name="Peer">The peer's ID.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="Playback">The playback's ID.</param>

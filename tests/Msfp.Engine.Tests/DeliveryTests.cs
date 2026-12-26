@@ -36,7 +36,7 @@ public sealed class DeliveryTests
     [Fact]
     public async Task BaselineInMpegTs()
     {
-        // The baseline is in MPEG-TS segments (MSFP Media playing 2.7): the host is told mp2t.
+        // The baseline is in MPEG-TS segments (OMLP playing 2.7): the host is told mp2t.
         var h = HostKit.FilmHost();
         using var s = await Sharing.StartAsync(h);
         var pb = await s.B.Engine.PlayAsync(s.OnB, new PlayRequest { Title = Film });
@@ -61,7 +61,7 @@ public sealed class DeliveryTests
         Assert.Equal(("file", "direct", "e0", 20L, false), (pb.Protocol, pb.Method, pb.Etag, pb.Size, pb.CopyChanged));
         Assert.Equal((Playback.DeliveryFile, Playback.PurposePlay), (h.Starts()[^1].Delivery, h.Starts()[^1].Purpose));
         // Audio renditions asked: the answer says whether the host made them,
-        // false when it made none (MSFP Media playing 2.3).
+        // false when it made none (OMLP playing 2.3).
         Assert.True((await Play(new PlayRequest { Title = Film, AudioRenditions = true })).AudioRenditions);
         lock (h.Lock)
         {
@@ -133,7 +133,7 @@ public sealed class DeliveryTests
         }
 
         // What it doesn't make, named by a token: 409 delivery-refused or
-        // target-refused (MSFP Media base 3), before the host is asked.
+        // target-refused (OMLP base 3), before the host is asked.
         before = h.Starts().Count;
         foreach (var body in new[]
         {
@@ -148,7 +148,7 @@ public sealed class DeliveryTests
         Assert.Equal(before, h.Starts().Count);
     }
 
-    // The file by byte ranges (MSFP Media fetching 2.1, 2.2 and 3.2), on the
+    // The file by byte ranges (OMLP fetching 2.1, 2.2 and 3.2), on the
     // owning side and through the relay.
     [Fact]
     public async Task FileRanges()
@@ -202,7 +202,7 @@ public sealed class DeliveryTests
             ("another etag", (hl, b) => { hl.Set("ETag", "\"e9\""); return b; }),
             ("a weak etag", (hl, b) => { hl.Set("ETag", "W/\"e0\""); return b; }),
             ("another size", (hl, b) => { hl.Set("Content-Range", "bytes 2-5/21"); return b; }),
-            // A 206 that isn't the range asked (MSFP Media fetching 2.1, checking a 206).
+            // A 206 that isn't the range asked (OMLP fetching 2.1, checking a 206).
             ("another start", (hl, b) => { hl.Set("Content-Range", "bytes 3-6/20"); return b; }),
             ("an end past last", (hl, b) => { hl.Set("Content-Range", "bytes 2-9/20"); return HostKit.Bytes("23456789"); }),
             ("an unknown total", (hl, b) => { hl.Set("Content-Range", "bytes 2-5/*"); return b; }),
@@ -217,7 +217,7 @@ public sealed class DeliveryTests
     }
 
     // A file being read whose playback ended starts again on the same etag,
-    // and only on it (MSFP Media playing 2.7); the restart of a live one
+    // and only on it (OMLP playing 2.7); the restart of a live one
     // replaces it.
     [Fact]
     public async Task Restart()
@@ -246,7 +246,7 @@ public sealed class DeliveryTests
 
     // Downloads: only from a peer that allows them, within its limits at
     // once and a day, their ticket without the idle rule, their late
-    // reports after their end (MSFP Media playing 6).
+    // reports after their end (OMLP playing 6).
     [Fact]
     public async Task Downloads()
     {
@@ -357,7 +357,7 @@ public sealed class DeliveryTests
     }
 
     // A download's late reports count after a restart of either side: both
-    // keep it in their stores, 30 days after its play (MSFP Media playing 6).
+    // keep it in their stores, 30 days after its play (OMLP playing 6).
     [Fact]
     public async Task DownloadsAfterRestart()
     {
@@ -496,7 +496,7 @@ public sealed class DeliveryTests
 
     // A music play's queue: its entries prepared under one playback, each at
     // its own URL by its place, a place left empty for a track not offered;
-    // the track playing in progress (MSFP Media music 5.2).
+    // the track playing in progress (OMLP music 5.2).
     [Fact]
     public async Task MusicQueue()
     {
@@ -548,8 +548,8 @@ public sealed class DeliveryTests
 
     // A queue entry whose versionId names none of the track's copies, well
     // formed but stale, out of form or empty, plays the track's first copy in
-    // its place, never left out (MSFP Media music 5.2, as play's versionId:
-    // MSFP Media playing 2.6). The engine's loop, not only MusicQueue's
+    // its place, never left out (OMLP music 5.2, as play's versionId:
+    // OMLP playing 2.6). The engine's loop, not only MusicQueue's
     // checks (msfp-go's TestQueueEntryVersionNamingNoCopy).
     [Fact]
     public async Task QueueEntryVersionNamingNoCopy()
@@ -574,7 +574,7 @@ public sealed class DeliveryTests
     }
 
     // previews on demand, under a ticket of their own that is no playback, or
-    // under a playback's; lyrics with none (MSFP Media video 5.5 and 5.6, MSFP
+    // under a playback's; lyrics with none (OMLP video 5.5 and 5.6, MSFP
     // Media music 6).
     [Fact]
     public async Task PreviewsAndLyrics()
@@ -660,7 +660,7 @@ public sealed class DeliveryTests
     }
 
     // ASS tracks and their fonts, whole text tracks: served from the host,
-    // rebuilt or checked on both sides (MSFP Media video 6.3 to 6.6).
+    // rebuilt or checked on both sides (OMLP video 6.3 to 6.6).
     [Fact]
     public async Task AssAndFonts()
     {
@@ -718,7 +718,7 @@ public sealed class DeliveryTests
     }
 
     // A queue entry's delivery or remux media type the source doesn't make
-    // refuses the request as the request's own would (MSFP Media music 5.2):
+    // refuses the request as the request's own would (OMLP music 5.2):
     // 409 delivery-refused, 409 target-refused; it isn't left out.
     [Fact]
     public async Task QueueEntryRefusals()

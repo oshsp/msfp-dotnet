@@ -25,12 +25,12 @@ it writes none of the protocol itself.
   every point, and 0.7.1-preview and before speak the draft before that,
   and servers on those don't pair with these.
 - The media language MSFP carries between servers:
-  [MSFP Media](https://github.com/oshsp/msfp-media) version 0 (titles,
+  [OMLP](https://github.com/oshsp/omlp) version 0 (titles,
   copies, listing, playing, fetching), split out of MSFP by proposal 19.
   The language's rules (`Msfp.Protocol`'s keys, copies, `RefuseDelivery`,
   play's request and answer, refusals) cite it; the federation's
   (pairing, limits, what is shared, scans) cite MSFP. A host that serves
-  its own players with MSFP Media may use `Msfp.Protocol`'s readers for
+  its own players with OMLP may use `Msfp.Protocol`'s readers for
   them too (`PlayReader` with `Capabilities`, `TitlesRequest.Read`); the
   engine itself only speaks MSFP.
   The [changelog](CHANGELOG.md) says what hosts change.
@@ -186,7 +186,7 @@ The operator offers libraries with `SetOffersAsync` and sets limits
 with `SetLimitsAsync`; the host calls `CatalogChanged()` when its titles
 change. An episode keyed by its TMDB episode ID
 (`series/tmdb/<id>/e<episode id>`) needs its place in TMDB's numbering,
-`VideoTitle.Place` (`Season`, `Episode`; MSFP Media video 4.1): without
+`VideoTitle.Place` (`Season`, `Episode`; OMLP video 4.1): without
 one it isn't sent, and a new place is a change of the title. A peer's such
 episodes come with theirs. To read a peer's titles: `TheirLibrariesAsync`, `SetWantsAsync`,
 then `RunAsync` reads them on schedule (or `ReadNowAsync`) into the
@@ -231,8 +231,8 @@ otherwise). A download's pace follows
 `MsfpConfig.TimeProvider` and waits with its timers.
 
 Preview sheets are re-encoded, so that only their pixels pass: those a
-peer sends before they reach a viewer (MSFP Media video 7), and the
-host's own before they leave (MSFP Media video 6.2), each checked against
+peer sends before they reach a viewer (OMLP video 7), and the
+host's own before they leave (OMLP video 6.2), each checked against
 its layout first; a peer's JPEG image of a local title too. .NET has no
 JPEG codec, so the engine has no default `ISheetEncoder` (msfp-go's is
 `JPEGSheets`): give one (ImageSharp, SkiaSharp, ffmpeg as the example
@@ -395,7 +395,7 @@ it speaks MSFP version 0, groups included; 0.2.0-preview and before speak
 the same protocol numbered 1, and the two don't talk. 0.8.x-preview
 speaks version 0 as revised by proposals 16 and 17, which doesn't talk
 with 0.7.1-preview and before; from 0.9.0-preview it speaks version 0 as
-revised by proposals 16, 17 and 19 (with MSFP Media), which doesn't talk
+revised by proposals 16, 17 and 19 (with OMLP), which doesn't talk
 with 0.8.x-preview on every point.
 
 ## Testing
@@ -415,14 +415,14 @@ skipped. The test vectors under
 come from the specs' `vectors/`, copied as they are: `testdata/msfp/v0/` is
 [msfp-spec's](https://github.com/oshsp/msfp-spec/tree/main/vectors)
 `vectors/v0/` (MSFP's own cases), `testdata/media/v0/` is
-[msfp-media's](https://github.com/oshsp/msfp-media/tree/main/vectors)
-`vectors/v0/` (MSFP Media's), and `testdata/test-draft-strict.json`
+[omlp's](https://github.com/oshsp/omlp/tree/main/vectors)
+`vectors/v0/` (OMLP's), and `testdata/test-draft-strict.json`
 msfp-spec's `vectors/history/test-draft-strict.json`. To refresh them, copy
 those files from checkouts of both and run the tests:
 
 ```sh
 cp ../msfp-spec/vectors/v0/*.json tests/Msfp.Protocol.Tests/testdata/msfp/v0/
-cp ../msfp-media/vectors/v0/*.json tests/Msfp.Protocol.Tests/testdata/media/v0/
+cp ../omlp/vectors/v0/*.json tests/Msfp.Protocol.Tests/testdata/media/v0/
 cp ../msfp-spec/vectors/history/test-draft-strict.json tests/Msfp.Protocol.Tests/testdata/
 dotnet test
 ```

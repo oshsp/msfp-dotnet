@@ -5,10 +5,10 @@ namespace Msfp.Protocol.Tests;
 
 /// <summary>
 /// wire/vectors_test.go's cases of the strict forms in this part: media names
-/// (TestStrictVectors; MSFP Media's fetching.json), language codes
+/// (TestStrictVectors; OMLP's fetching.json), language codes
 /// (TestLanguageCodeVectors; base.json), destinations (MSFP core section 3.3;
-/// MSFP's strict.json), open tokens (MSFP Media base 3; base.json) and
-/// libraries' kinds (MSFP Media listing 2.2).
+/// MSFP's strict.json), open tokens (OMLP base 3; base.json) and
+/// libraries' kinds (OMLP listing 2.2).
 /// </summary>
 public class StrictVectorTests
 {

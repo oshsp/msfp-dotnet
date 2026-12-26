@@ -26,23 +26,23 @@ public sealed class Discovery
     // core section 10.2); any other part is ignored, whatever its value.
     private static readonly string[] KnownParts = ["catalog", "playback", "media", "video", "music"];
 
-    private Discovery(JsonArray? core, JsonObject? parts, string basePath, IReadOnlyList<int>? msfpMedia)
+    private Discovery(JsonArray? core, JsonObject? parts, string basePath, IReadOnlyList<int>? omlp)
     {
         Core = core;
         Parts = parts;
         Base = basePath;
-        MsfpMedia = msfpMedia;
+        Omlp = omlp;
     }
 
-    /// <summary>The versions of MSFP Media that version 0 of the parts carries (MSFP core section 10.1): MSFP Media version 0.</summary>
-    public static IReadOnlyList<int> MsfpMediaVersions { get; } = [0];
+    /// <summary>The versions of OMLP that version 0 of the parts carries (MSFP core section 10.1): OMLP version 0.</summary>
+    public static IReadOnlyList<int> OmlpVersions { get; } = [0];
 
     /// <summary>
-    /// The versions of MSFP Media its part versions carry, read as a list of
+    /// The versions of OMLP its part versions carry, read as a list of
     /// hello is (MSFP core section 10.2); null when it gives none. For
     /// information only: the part versions decide (MSFP core section 10.1).
     /// </summary>
-    public IReadOnlyList<int>? MsfpMedia { get; }
+    public IReadOnlyList<int>? Omlp { get; }
 
     /// <summary>Its core member, a list, as sent (read as in a hello, MSFP core section 10.2); null when absent.</summary>
     public JsonArray? Core { get; }
@@ -102,7 +102,7 @@ public sealed class Discovery
 
     /// <summary>
     /// Reads a discovery document's body. A body that isn't a JSON object, a
-    /// core, parts or msfpMedia member of the wrong type, and a base that isn't a string
+    /// core, parts or omlp member of the wrong type, and a base that isn't a string
     /// of <see cref="CheckBase"/>'s form, make it no document: its reader
     /// then uses <see cref="DefaultBase"/>.
     /// </summary>
@@ -120,13 +120,13 @@ public sealed class Discovery
             }
         }
 
-        IReadOnlyList<int>? msfpMedia = m.TryGetPropertyValue("msfpMedia", out var mm) ? Versions.ReadList(mm) : null;
+        IReadOnlyList<int>? omlp = m.TryGetPropertyValue("omlp", out var mm) ? Versions.ReadList(mm) : null;
         var basePath = m.GetString("base");
         if (basePath is not null)
         {
             CheckBase(basePath);
         }
 
-        return new Discovery(core, parts, basePath ?? DefaultBase, msfpMedia);
+        return new Discovery(core, parts, basePath ?? DefaultBase, omlp);
     }
 }

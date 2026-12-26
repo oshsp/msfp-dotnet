@@ -8,7 +8,7 @@ namespace Msfp.Protocol;
 /// <summary>
 /// Writes a federation body: compact JSON, its members in the order they
 /// are written (the order of the specification's tables), and never a
-/// null (MSFP Media base 2.2): a member given null is left out, as Go's
+/// null (OMLP base 2.2): a member given null is left out, as Go's
 /// omitempty would.
 /// </summary>
 /// <example>

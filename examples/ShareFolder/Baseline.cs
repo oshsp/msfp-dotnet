@@ -12,7 +12,7 @@ internal sealed partial class Folder
     private int _n;
 
     /// <summary>
-    /// Makes the baseline of a copy (MSFP Media playing 2.7), as the
+    /// Makes the baseline of a copy (OMLP playing 2.7), as the
     /// request's Served says (a transcode, or a remux when both streams are
     /// copied): the picture to H.264 High 4.1, 8-bit 4:2:0,
     /// tagged BT.709, unless it is copied; the audio track played to AAC-LC

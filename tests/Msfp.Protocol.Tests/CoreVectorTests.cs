@@ -7,7 +7,7 @@ namespace Msfp.Protocol.Tests;
 /// MSFP's version 0 test vectors of the core (keys.json, code.json,
 /// exchanges.json, rotation.json, revocation.json, strict.json) and the
 /// canonical forms of test-draft-strict.json that hold for core 0 (MSFP
-/// core section 17), and MSFP Media's base.json encodings, recomputed with the code: msfp-go's wire/vectors_test.go,
+/// core section 17), and OMLP's base.json encodings, recomputed with the code: msfp-go's wire/vectors_test.go,
 /// json_test.go, rotation_test.go and uncallable_test.go.
 /// </summary>
 public sealed class CoreVectorTests
@@ -404,11 +404,11 @@ public sealed class CoreVectorTests
         TestVectors.NoFailures(failures, total, "test-draft-strict.json json and integers");
     }
 
-    // The cases of MSFP Media base 2.1 and 2.2 (msfp-media's base.json): json
+    // The cases of OMLP base 2.1 and 2.2 (omlp's base.json): json
     // as a request whose members are all unknown, and as an entry, which
     // reads every member (null as left out); integers in an integer member;
     // base64url through Base64UrlText. The engine reads no hex nor decimal
-    // text of MSFP Media's, so hex and decimals have no reader here.
+    // text of OMLP's, so hex and decimals have no reader here.
     [Fact]
     public void MediaBase()
     {

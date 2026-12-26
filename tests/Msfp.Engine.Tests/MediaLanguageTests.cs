@@ -5,8 +5,8 @@ using Place = Msfp.Place;
 
 namespace Msfp.Tests;
 
-// MSFP Media's additions, between two engines (msfp-go's
-// media_language_test.go): replaces, paused, the titles filters, msfpMedia
+// OMLP's additions, between two engines (msfp-go's
+// media_language_test.go): replaces, paused, the titles filters, omlp
 // in the discovery document.
 public sealed class MediaLanguageTests
 {
@@ -21,7 +21,7 @@ public sealed class MediaLanguageTests
     // A play that replaces a live playback of the same peer counts as it:
     // with one stream, the new one starts; the old one ends at once, on both
     // sides; a replaces that names no live playback of the caller is
-    // ignored, and a malformed one refused (MSFP Media playing 2.2 and 2.3).
+    // ignored, and a malformed one refused (OMLP playing 2.2 and 2.3).
     [Fact]
     public async Task Replaces()
     {
@@ -59,7 +59,7 @@ public sealed class MediaLanguageTests
         await s.B.Engine.StopAsync(again.Id, -1);
     }
 
-    // progress's paused is a boolean (MSFP Media playing 3): the host hears
+    // progress's paused is a boolean (OMLP playing 3): the host hears
     // it; another type is refused.
     [Fact]
     public async Task ProgressPaused()
@@ -80,7 +80,7 @@ public sealed class MediaLanguageTests
 
     // titles: libraries absent lists every library offered; kind and under
     // list only the titles that pass; under always answers the whole list
-    // (MSFP Media listing 3 and 3.6).
+    // (OMLP listing 3 and 3.6).
     [Fact]
     public async Task TitlesFilters()
     {
@@ -157,10 +157,10 @@ public sealed class MediaLanguageTests
         Assert.Equal(new[] { "series/tmdb/2/s1" }, under.Keys);
     }
 
-    // The discovery document names the MSFP Media versions its parts carry
+    // The discovery document names the OMLP versions its parts carry
     // (MSFP core section 11).
     [Fact]
-    public async Task DiscoveryMsfpMedia()
+    public async Task DiscoveryOmlp()
     {
         using var a = await TestServer.StartAsync(new Network(), "https://a.example.org", "Server A", discovery: true);
         var res = a.Engine.HandleDiscovery(new MsfpRequest
@@ -168,6 +168,6 @@ public sealed class MediaLanguageTests
             Method = "GET", Target = "/.well-known/msfp", Headers = new HeaderList(), Body = Stream.Null,
         });
         Assert.Equal(200, res.Status);
-        Assert.Equal(new[] { 0 }, Discovery.Read(res.Body.Span).MsfpMedia);
+        Assert.Equal(new[] { 0 }, Discovery.Read(res.Body.Span).Omlp);
     }
 }

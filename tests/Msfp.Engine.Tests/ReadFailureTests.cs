@@ -212,7 +212,7 @@ public sealed partial class ReadFailureTests
     // reading that would pass it fails, and the next reading is whole; a
     // whole reading comes at least daily, so what gone never named is
     // dropped; a whole list is staged in the store as it comes, and a reading
-    // that fails halfway changes nothing (MSFP Media listing 3.2).
+    // that fails halfway changes nothing (OMLP listing 3.2).
     [Fact]
     public async Task PeerTitlesBounded()
     {

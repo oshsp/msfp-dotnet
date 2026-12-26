@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace Msfp.Protocol.Tests;
 
-/// <summary>wire/pgs_test.go, and the pgs cases of video.json (MSFP Media).</summary>
+/// <summary>wire/pgs_test.go, and the pgs cases of video.json (OMLP).</summary>
 public class PgsTests
 {
     private const byte Palette = 0x14, Object = 0x15, Presentation = 0x16, Window = 0x17, End = 0x80;

@@ -9,12 +9,12 @@ namespace Msfp;
 // readings of their titles, kept in storage for the host's pages.
 public sealed partial class MsfpEngine
 {
-    // The bounds of what is kept of a peer (MSFP Media listing 2.2, MSFP catalog section 6).
+    // The bounds of what is kept of a peer (OMLP listing 2.2, MSFP catalog section 6).
     private const int MaxLibraries = 200;
     internal const int MostPeerTitles = 1_000_000;
     private const int MaxGoneKey = 256;
 
-    // How long a reading may take (MSFP Media listing 3.2: 5 minutes); the
+    // How long a reading may take (OMLP listing 3.2: 5 minutes); the
     // longest a page is waited for when the peer asks to wait.
     private static readonly TimeSpan ReadingTime = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan PageWait = TimeSpan.FromMinutes(1);
@@ -24,7 +24,7 @@ public sealed partial class MsfpEngine
 
     // How long readings of changes may follow each other: the next reading
     // after that is whole, so that what a peer's gone never named is dropped
-    // all the same (MSFP Media listing 3.2).
+    // all the same (OMLP listing 3.2).
     private static readonly TimeSpan WholeEvery = TimeSpan.FromHours(24);
 
     // How many peers' catalogs are read at once: a whole list may be large,
@@ -240,7 +240,7 @@ public sealed partial class MsfpEngine
     }
 
     // Calls libraries on p and keeps its answer: the libraries, its name,
-    // its limits (MSFP Media listing 2.2). Kinds says each library of the
+    // its limits (OMLP listing 2.2). Kinds says each library of the
     // answer carried a kind, as the previous draft's libraries did
     // (OlderDraftPage).
     private async Task<(List<WantedLibrary> Libraries, bool Kinds)> TheirLibrariesAsync(PeerRecord p, bool background, CancellationToken ct)
@@ -350,7 +350,7 @@ public sealed partial class MsfpEngine
         return (kept, kinds);
     }
 
-    // Reads a peer's limits (MSFP playback section 5, MSFP Media music 5.1): null
+    // Reads a peer's limits (MSFP playback section 5, OMLP music 5.1): null
     // when they aren't an object of integers in range. ScanBytes is never a
     // peer's limit: each scan's answer states its own
     // (RemotePlayback.ScanBytes).
@@ -394,7 +394,7 @@ public sealed partial class MsfpEngine
         if (e.Code == MsfpError.Gone)
         {
             // Held for this server, and no longer: its titles are read again
-            // (MSFP Media base 4).
+            // (OMLP base 4).
             ReadSoon(p.Id);
         }
         else if (e.Code == MsfpError.NotFound)
@@ -494,7 +494,7 @@ public sealed partial class MsfpEngine
 
     // A titles answer as read: each title and each gone key on its own, so
     // that a bad one is skipped alone; the other members of the wrong type
-    // fail the answer (MSFP Media listing 3.3).
+    // fail the answer (OMLP listing 3.3).
     private sealed record TitlesReading(JsonArray Titles, string? Next, bool Changes, JsonArray? Gone, long? Seq);
 
     private static TitlesReading ReadTitlesAnswer(byte[] body)
@@ -512,7 +512,7 @@ public sealed partial class MsfpEngine
     }
 
     // Reads a peer's titles in the libraries wanted of it, and keeps them
-    // (MSFP Media listing 3.2): only what changed since the last reading, when
+    // (OMLP listing 3.2): only what changed since the last reading, when
     // the peer gives changes and the libraries are the same, and the last
     // whole reading isn't a day old; the whole list otherwise, after which
     // titles not seen are dropped. A reading that fails keeps what was kept
@@ -720,7 +720,7 @@ public sealed partial class MsfpEngine
             {
                 foreach (var raw in ans.Gone ?? [])
                 {
-                    // At most 256 bytes of UTF-8, as a title key (MSFP Media listing 3.3).
+                    // At most 256 bytes of UTF-8, as a title key (OMLP listing 3.3).
                     if (JsonMembers.AsString(raw) is { } k && System.Text.Encoding.UTF8.GetByteCount(k) <= MaxGoneKey)
                     {
                         gone.Add(k);
@@ -737,7 +737,7 @@ public sealed partial class MsfpEngine
 
             // A whole list is kept only once read to its end: until then the
             // previous one stays, and a reading that fails halfway leaves
-            // nothing of its pages (MSFP Media listing 3.2).
+            // nothing of its pages (OMLP listing 3.2).
             if (!changes && !staging)
             {
                 whole.AddRange(page);
@@ -843,7 +843,7 @@ public sealed partial class MsfpEngine
         }
     }
 
-    // Reads a title of a peer's answer as MSFP Media listing 3.3 and its
+    // Reads a title of a peer's answer as OMLP listing 3.3 and its
     // content part say; null to skip it.
     private Title? ReadTitle(PeerRecord p, JsonNode? raw, List<string> libs)
     {

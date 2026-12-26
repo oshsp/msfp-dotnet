@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// Language tags as a server sends them (MSFP Media listing 3, MSFP
+/// Language tags as a server sends them (OMLP listing 3, MSFP
 /// Media base 2.3): media servers often give a file's ISO 639-2 code, /B
 /// ("fre", "ger", "chi") or /T ("fra", "deu", "zho"); MSFP sends the ISO
 /// 639-1 code ("fr", "de", "zh"), with the rest of the tag kept, in BCP
@@ -49,7 +49,7 @@ public static class Languages
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
-    /// Whether <paramref name="s"/> is a valid tag (MSFP Media listing 3): one
+    /// Whether <paramref name="s"/> is a valid tag (OMLP listing 3): one
     /// already in the form a server sends, which <see cref="TrySentTag"/>
     /// gives back unchanged ("fr", "fr-CA", "yue", "zh-Hant-TW", "es-419");
     /// "fre" (not yet converted), "fr-ca" or "FR" (another case), "e", "und"
@@ -68,7 +68,7 @@ public static class Languages
     /// The tag sent for <paramref name="code"/>, a media server's language
     /// code ("fre" and "fra" give "fr", "fre-ca" "fr-CA"); false for one MSFP
     /// doesn't send: not of a tag's form (2 to 12 characters of A–Z a–z 0–9 -), or
-    /// und, mul, zxx or mis. Test cases: languageCodes in MSFP Media's
+    /// und, mul, zxx or mis. Test cases: languageCodes in OMLP's
     /// vectors/v0/base.json.
     /// </summary>
     /// <param name="code">The media server's code.</param>

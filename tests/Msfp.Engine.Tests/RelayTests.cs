@@ -62,7 +62,7 @@ public sealed class RelayTests
         {
             var pb = await S.B.Engine.PlayAsync(S.OnB, new PlayRequest { Title = Film });
             // The playlists first: the owning server serves only the names
-            // they give (MSFP Media fetching 1).
+            // they give (OMLP fetching 1).
             foreach (var p in new[] { new MediaPath { Kind = MediaKind.Master }, new MediaPath { Kind = MediaKind.Playlist, Name = "v0.m3u8" } })
             {
                 await S.B.Engine.FetchAsync(pb.Id, p, "", new MemorySink());
@@ -157,7 +157,7 @@ public sealed class RelayTests
         });
         Assert.Equal(MsfpError.NotFound, (await FetchAsync(s, pb.Id, seg, "bytes=2-5")).Error);
         // For a segment, unlike the file, an unknown total is fine; and a 200
-        // to a range is the whole segment, accepted (MSFP Media fetching 2.1).
+        // to a range is the whole segment, accepted (OMLP fetching 2.1).
         x.Set("seg0.m4s", (hl, b) =>
         {
             hl.Set("Content-Range", "bytes 2-5/*");
@@ -270,7 +270,7 @@ public sealed class RelayTests
     private static byte[] Input(JsonObject c) =>
         (string?)c["hex"] is { Length: > 0 } hex ? Convert.FromHexString(hex) : HostKit.Bytes((string?)c["text"] ?? "");
 
-    // The cases of MSFP Media's vectors (fetching.json's hls, video.json's
+    // The cases of OMLP's vectors (fetching.json's hls, video.json's
     // webvtt and pgs), through a relay: what a peer's playlists, WebVTT and
     // PGS parts become on the way to the viewer.
     [Fact]
@@ -331,7 +331,7 @@ public sealed class RelayTests
 
     // A relayed file keeps the copy's type only when it is a video/ or
     // audio/ one, never a page; every media answer carries nosniff and a
-    // sandboxing CSP (MSFP Media fetching 3).
+    // sandboxing CSP (OMLP fetching 3).
     [Fact]
     public async Task RelayedTypesAndHeaders()
     {

@@ -15,7 +15,7 @@ public sealed class TitlesTests
     private static List<string> Keys(Dictionary<string, Title> titles) => [.. titles.Keys.Order(StringComparer.Ordinal)];
 
     // A page ends early at 3 MiB of answer, next set: the reader asks on,
-    // and keeps every title (MSFP Media listing 3.1).
+    // and keeps every title (OMLP listing 3.1).
     [Fact]
     public async Task PagesBoundedBySize()
     {
@@ -78,7 +78,7 @@ public sealed class TitlesTests
 
     // Local titles are shared only once the owner allows it, per pairing
     // (MSFP catalog section 5): the change forces a whole reading. Extras go with
-    // their title only, theme songs among them (MSFP Media video 3.9).
+    // their title only, theme songs among them (OMLP video 3.9).
     [Fact]
     public async Task LocalTitlesAndExtras()
     {
@@ -114,7 +114,7 @@ public sealed class TitlesTests
         Assert.Empty(await s.PeerTitlesAsync());
     }
 
-    // The image of a local title (MSFP Media listing 4.4): asked for, served
+    // The image of a local title (OMLP listing 4.4): asked for, served
     // under its ticket only, checked and re-encoded.
     [Fact]
     public async Task LocalTitleImage()
@@ -171,7 +171,7 @@ public sealed class TitlesTests
         s.Hostile(null);
 
         // Local titles no longer shared: the owner refuses, gone, as they
-        // were sent before (MSFP Media base 4).
+        // were sent before (OMLP base 4).
         await s.A.Engine.SetLocalAsync(s.OnA, false);
         Assert.Equal(MsfpError.Gone, (await Assert.ThrowsAsync<MsfpException>(() => s.B.Engine.TitleImageAsync(s.OnB, local))).Code);
         Assert.Equal(404, await HostKit.GetAsync(s.A, target));
