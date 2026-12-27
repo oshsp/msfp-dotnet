@@ -176,6 +176,11 @@ public sealed class GroupCapsTests
             Assert.Null(r!.Wrong);
             Assert.Equal(2, (await c.Engine.GroupAsync(g.Id)).Members.Count);
         }
+
+        // Asked for again, by another event kept at the same time: nothing
+        // is left to sum up, and no second checkpoint is signed.
+        await a.Engine.CheckpointAsync(g.Id, default);
+        Assert.Single(GroupState.Checkpoints(g.Id, await EnvelopesAsync(a, g.Id)));
     }
 
     // The owner sums the list up in a checkpoint once it keeps too many
@@ -399,6 +404,44 @@ public sealed class GroupCapsTests
         await Assert.ThrowsAsync<MsfpException>(() => b.Engine.AcceptRequestAsync(g.Id, request.Mail));
         await SettleAsync(a, b, n);
         Assert.NotEqual(PeerState.Paired, (await PeerNamedAsync(n, "B"))?.State);
+    }
+
+    // A newcomer's request that overtakes the event that says it joined: B
+    // reads the list from the member that pushed the mail, at once, and has
+    // the request (groups section 6: pushes come in any order).
+    [Fact]
+    public async Task RequestBeforeJoined()
+    {
+        var net = new Network();
+        using var a = await ServerAsync(net, "A");
+        using var b = await ServerAsync(net, "B");
+        using var n = await ServerAsync(net, "N");
+        var g = await a.Engine.CreateGroupAsync("Family");
+        await JoinGroupAsync(a, b, g.Id);
+        var onA = (await PeerNamedAsync(a, "B"))!.Id;
+        Task CallableAsync(Inbound inbound) => a.Store.UpdateAsync(async tx =>
+        {
+            var p = await tx.PeerAsync(onA);
+            p!.Inbound = inbound;
+            await tx.PutPeerAsync(p);
+        }, default).AsTask();
+        await CallableAsync(Inbound.No); // A pushes nothing to B
+        await JoinGroupAsync(a, n, g.Id, b);
+        var v = await b.Engine.GroupAsync(g.Id);
+        Assert.Equal((2, 0), (v.Members.Count, v.Requests.Count));
+        var ra = await a.Store.ReadAsync(async tx => await ((IGroupsTx)tx).GroupAsync(g.Id), default);
+        var mail = Assert.Single(ra!.Mail!);
+        await CallableAsync(Inbound.Yes);
+        var push = new JsonObject
+        {
+            ["group"] = g.Id,
+            ["mail"] = new JsonArray(new JsonObject { ["mail"] = mail.Mail, ["signature"] = mail.Signature }),
+        };
+        var (status, _) = await a.Engine.CallForTestAsync(onA, "group-push", System.Text.Encoding.UTF8.GetBytes(push.ToJsonString()));
+        Assert.Equal(200, status);
+        await SettleAsync(a, b, n);
+        v = await b.Engine.GroupAsync(g.Id);
+        Assert.Equal((3, 1), (v.Members.Count, v.Requests.Count));
     }
 
     // A member's clock set back: its next event is dated no earlier than

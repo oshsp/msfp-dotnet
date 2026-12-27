@@ -47,7 +47,10 @@ public sealed partial class MsfpEngine
 
     // A group's events kept above the line.
     private int AboveLine(GroupRecord g) =>
-        Compute(g.Id, KeptEvents(g).Select(Envelope), DocOf(g), FrozenOf(g)).Results.Values.Count(r => r.Verdict is not (GroupVerdict.Retired or GroupVerdict.Forged));
+        CountAbove(Compute(g.Id, KeptEvents(g).Select(Envelope), DocOf(g), FrozenOf(g)).Results);
+
+    private static int CountAbove(IReadOnlyDictionary<string, GroupEventResult> results) =>
+        results.Values.Count(r => r.Verdict is not (GroupVerdict.Retired or GroupVerdict.Forged));
 
     // The watermarks of this server's next checkpoint, the members in the
     // order they are raised: the owner first (after the targets it needs,
@@ -214,6 +217,13 @@ public sealed partial class MsfpEngine
                 if (s.Owner != g.Me)
                 {
                     throw new MsfpException(MsfpError.NoRight);
+                }
+
+                if (CountAbove(results) <= CheckpointAbove)
+                {
+                    // Events kept close together each ask for a checkpoint:
+                    // an earlier one has just summed them up.
+                    return;
                 }
 
                 var (order, marks) = CheckpointMarks(s, results, Now());

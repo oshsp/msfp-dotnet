@@ -40,6 +40,11 @@ Names as in msfp-go's Unreleased.
   read before the failure were kept.
 - A peer that hangs up while its play starts no longer keeps the stream
   it was admitted for, nor leaves a playback live that nobody was told of.
+- A group request no longer waits up to about 10 minutes when it reaches a
+  member before the event that says its sender joined: the member reads
+  the list at once from the one that passed the request on.
+- The owner's server no longer signs a second checkpoint right after the
+  first when several events ask for one together.
 
 ## v0.14.0-preview (2026-12-26): OMLP, formerly MSFP Media
 

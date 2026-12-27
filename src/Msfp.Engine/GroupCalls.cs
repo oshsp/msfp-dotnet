@@ -929,6 +929,47 @@ public sealed partial class MsfpEngine
         }
     }
 
+    // The IDs of the mails from or to a server that isn't a member in this
+    // copy, and that haven't expired. Pushes don't come in order: a
+    // newcomer's request may overtake the event that says it joined.
+    private List<string> EarlyMail(GroupRecord g, List<GroupEnvelope> mail)
+    {
+        if (mail.Count == 0)
+        {
+            return [];
+        }
+
+        var members = StateOf(g).Members;
+        var now = Now().ToUnixTimeSeconds();
+        return mail.Select(GroupEvents.PeekMail).OfType<GroupMail>()
+            .Where(m => m.Expires >= now && (!members.ContainsKey(m.From) || !members.ContainsKey(m.To)))
+            .Select(m => m.Id).ToList();
+    }
+
+    // Reads a group's list and mail from the peer that pushed these mails,
+    // when one of them still isn't kept: it has the events they came before.
+    // Without this, they would wait for the next round of group-sync.
+    private async Task FetchEarlyAsync(string id, PeerRecord p, List<string> early, CancellationToken ct)
+    {
+        try
+        {
+            var missing = false;
+            await _store.ReadAsync(async tx =>
+            {
+                var g = await GroupOfAsync(tx, id).ConfigureAwait(false);
+                missing = early.Exists(mail => !HasMark(g.Handled, mail) && g.Mail?.Exists(m => m.Id == mail) != true);
+            }, ct).ConfigureAwait(false);
+            if (missing)
+            {
+                await SyncWithAsync(id, p, ct).ConfigureAwait(false);
+            }
+        }
+        catch (MsfpException e)
+        {
+            _log.LogDebug(e, "msfp: a group sync after an early mail failed: {Group}, {Peer}", id, p.Id);
+        }
+    }
+
     // group-push (groups section 8.2).
     private async Task<Answer> GroupPushServedAsync(CallRequest req, CancellationToken ct)
     {
@@ -961,6 +1002,7 @@ public sealed partial class MsfpEngine
             return Answer.Refuse(ProblemType.NotFound);
         }
 
+        var early = EarlyMail(co, mail);
         try
         {
             await ReceiveAsync(id!, events, mail, req.Peer!.Id, ct).ConfigureAwait(false);
@@ -968,6 +1010,12 @@ public sealed partial class MsfpEngine
         catch (MsfpException e) when (e.Code != MsfpError.Internal)
         {
             return Answer.Refuse(ProblemType.NotFound);
+        }
+
+        if (early.Count > 0)
+        {
+            var peer = req.Peer!;
+            Background(c => FetchEarlyAsync(id!, peer, early, c));
         }
 
         if (proofs.Count > 0)
