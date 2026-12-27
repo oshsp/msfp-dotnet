@@ -397,8 +397,8 @@ public static partial class Video
     }
 
     /// <summary>
-    /// Reads one entry of a titles answer as OMLP listing 3.3 and MSFP
-    /// Media video 3.1, 3.8, 3.9 and 3.10 say: null, to skip it, when it isn't
+    /// Reads one entry of a titles answer as OMLP listing 3.3 and OMLP
+    /// video 3.1, 3.8, 3.9 and 3.10 say: null, to skip it, when it isn't
     /// an object whose key and library are strings, when the key isn't a
     /// canonical video key of a known scheme, when it is a film, an episode or an extra whose copies isn't an
     /// array or keeps no copy (<see cref="Copies.Read(JsonNode?)"/>), an

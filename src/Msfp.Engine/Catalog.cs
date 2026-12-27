@@ -90,8 +90,8 @@ public sealed partial class MsfpEngine
     /// <summary>
     /// Sets the host libraries offered to a paired peer (IDs that aren't the
     /// host's are left out). The peer's next reading is a whole one, and its
-    /// playbacks from libraries no longer offered end at once (MSFP
-    /// Media playing 5).
+    /// playbacks from libraries no longer offered end at once (OMLP
+    /// playing 5).
     /// </summary>
     /// <param name="peer">The peer's ID.</param>
     /// <param name="libraries">The host's library IDs.</param>
@@ -474,8 +474,8 @@ public sealed partial class MsfpEngine
     // Whether two titles would be sent alike.
     private static bool SameTitle(Title a, Title b) => TitleJson.Marshal(a).AsSpan().SequenceEqual(TitleJson.Marshal(b));
 
-    // Answers a paired peer with what this server offers it (MSFP
-    // Media listing 2), and, with playback on, its limits.
+    // Answers a paired peer with what this server offers it (OMLP
+    // listing 2), and, with playback on, its limits.
     private async Task<Answer> LibrariesAsync(CallRequest req, CancellationToken ct)
     {
         var p = req.Peer;
@@ -583,8 +583,8 @@ public sealed partial class MsfpEngine
     // Answers a paired peer with a page of the titles in the libraries it
     // asks for (all those offered to it, when it names none), of those
     // offered to it, of the content parts on between the two, that pass its
-    // filters: the whole list, or what changed since its last reading (MSFP
-    // Media listing 3).
+    // filters: the whole list, or what changed since its last reading (OMLP
+    // listing 3).
     private async Task<Answer> TitlesAsync(CallRequest req, CancellationToken ct)
     {
         var p = req.Peer;
@@ -864,8 +864,8 @@ public sealed partial class MsfpEngine
                 gone.RemoveAll(k => !TitleKey.TryParse(k, out var tk) || tk.Kind != Filter.Kind);
             }
 
-            // gone names only titles the peer was told of (MSFP
-            // Media listing 3.2), else it would learn of titles it never could see.
+            // gone names only titles the peer was told of (OMLP
+            // listing 3.2), else it would learn of titles it never could see.
             if (gone.Count > 0)
             {
                 IReadOnlyList<string> told = [];
@@ -1057,10 +1057,10 @@ public sealed partial class MsfpEngine
     // (Video.ReadTitle), so that nothing leaves that a receiver would skip or
     // drop, and nothing MSFP doesn't take. Null when a receiver would skip
     // it: a film, an episode or an extra with no copy left, an episode keyed
-    // by its TMDB episode ID without a valid place (MSFP
-    // Media video 3.1 and 4.1), a local film or series without a name, or an extra whose type
-    // isn't a token. Theme songs and videos are extras like any (MSFP
-    // Media video 3.9): sent when the host gives them. The copies keep the host's
+    // by its TMDB episode ID without a valid place (OMLP
+    // video 3.1 and 4.1), a local film or series without a name, or an extra whose type
+    // isn't a token. Theme songs and videos are extras like any (OMLP
+    // video 3.9): sent when the host gives them. The copies keep the host's
     // order, its preference (OMLP video 3.7).
     private byte[]? VideoOut(string peer, VideoTitle t, string library)
     {

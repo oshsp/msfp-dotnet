@@ -69,8 +69,8 @@ public abstract record Title
 }
 
 /// <summary>
-/// A film, a series, a season, an episode or an extra (MSFP
-/// Media video 3): the host's own, as its Catalog gives them, or a peer's, as the
+/// A film, a series, a season, an episode or an extra (OMLP
+/// video 3): the host's own, as its Catalog gives them, or a peer's, as the
 /// engine kept it (OMLP video 3.1). The engine cleans the host's before
 /// they leave as a receiver would keep them, so that nothing leaves that
 /// MSFP doesn't take.
@@ -144,8 +144,8 @@ public sealed record VideoTitle : Title
     public string? ExtraType { get; set; }
 
     /// <summary>
-    /// A local film's or series' name (required, at most 128: MSFP
-    /// Media listing 4.3, OMLP video 3.10). It is text, never markup; on other titles it
+    /// A local film's or series' name (required, at most 128: OMLP
+    /// listing 4.3, OMLP video 3.10). It is text, never markup; on other titles it
     /// isn't sent.
     /// </summary>
     [JsonPropertyName("name"), OmitEmpty]
@@ -164,8 +164,8 @@ public sealed record VideoTitle : Title
     public bool Image { get; set; }
 
     /// <summary>
-    /// The title's first copy, the owning server's preferred (MSFP
-    /// Media video 3.7); null for a title without one (a series, a season). A
+    /// The title's first copy, the owning server's preferred (OMLP
+    /// video 3.7); null for a title without one (a series, a season). A
     /// viewer's server may show its picture as the title's; which copy it
     /// plays is its own choice, from every copy's facts.
     /// </summary>
@@ -208,8 +208,8 @@ public sealed record Place
 }
 
 /// <summary>
-/// An artist, an album or a track, with its description (MSFP
-/// Media music 3): its name; for albums and tracks, the artist keys credited and
+/// An artist, an album or a track, with its description (OMLP
+/// music 3): its name; for albums and tracks, the artist keys credited and
 /// their names as written; for albums, MusicBrainz's primary and secondary
 /// types of its release group (lowercased, open), whether it is a
 /// compilation; for albums and tracks, the dates of this edition and of the
@@ -381,8 +381,8 @@ public sealed record CopyInfo
     public List<string>? NotApart { get; set; }
 
     /// <summary>
-    /// How the host serves apart, by track ID, a track of a format MSFP
-    /// Media video 5.4's table doesn't list: <see cref="Video.FormText"/> or
+    /// How the host serves apart, by track ID, a track of a format OMLP
+    /// video 5.4's table doesn't list: <see cref="Video.FormText"/> or
     /// <see cref="Video.FormPicture"/>; ignored for a listed format.
     /// </summary>
     public Dictionary<string, string>? Forms { get; set; }
@@ -624,8 +624,8 @@ public sealed record Started
 public sealed record StartedEntry(int Place, string Method, string Protocol);
 
 /// <summary>
-/// A peer's progress or stop of a playback here, passed on to the host (MSFP
-/// Media playing 3, 4 and 6).
+/// A peer's progress or stop of a playback here, passed on to the host (OMLP
+/// playing 3, 4 and 6).
 /// </summary>
 public sealed record Report
 {

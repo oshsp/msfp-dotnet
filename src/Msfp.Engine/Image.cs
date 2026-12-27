@@ -8,8 +8,8 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// The image of a local title (OMLP listing 4.4, MSFP
-// Media fetching 3.4 and 4.2): the image call, served with a ticket of its own that opens that
+// The image of a local title (OMLP listing 4.4, OMLP
+// fetching 3.4 and 4.2): the image call, served with a ticket of its own that opens that
 // image only for 10 minutes, and asked for as a viewer, the image checked
 // and re-encoded before the host gets it.
 //
@@ -163,8 +163,8 @@ public sealed partial class MsfpEngine
 
         var ticket = Base64UrlText.Encode(RandomBytes(32));
         AddImageTicket(ticket, new ImageTicket(TicketImage, p.Id, title, Now() + ImageTicketTime));
-        // The caller builds its URL, <stream root><ticket>/image (MSFP
-        // Media listing 4.4): the answer carries none.
+        // The caller builds its URL, <stream root><ticket>/image (OMLP
+        // listing 4.4): the answer carries none.
         return Answer.Ok(CatalogRules.WriteImageAnswer(ticket));
     }
 

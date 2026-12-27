@@ -100,8 +100,8 @@ public readonly record struct TitleKey(string Part, string Kind, bool Playable)
 }
 
 /// <summary>
-/// A music title as sent in titles, and as a peer's is kept (MSFP
-/// Media music 3): its key, the kind its key names, its library, and its description,
+/// A music title as sent in titles, and as a peer's is kept (OMLP
+/// music 3): its key, the kind its key names, its library, and its description,
 /// cleaned. Text is "" and numbers 0 when absent, lists empty;
 /// <see cref="Compilation"/> and <see cref="Image"/> are null when absent.
 /// A track's artists, artist names, dates and genres are sent only when
@@ -261,8 +261,8 @@ public sealed record MusicCopy
 }
 
 /// <summary>
-/// A copy's loudness values, to the ReplayGain 2.0 reference (MSFP
-/// Media music 3.3): gains in dB, peaks linear; each null when absent. The owning server
+/// A copy's loudness values, to the ReplayGain 2.0 reference (OMLP
+/// music 3.3): gains in dB, peaks linear; each null when absent. The owning server
 /// never applies them; the viewer's player does, lowering the gain to keep
 /// the peak under full scale.
 /// </summary>
@@ -345,8 +345,8 @@ public static partial class Music
     private static partial Regex DateRe();
 
     /// <summary>
-    /// Whether <paramref name="s"/> is a release-group type as MSFP
-    /// Media music 3 sends it: MusicBrainz's name lowercased, 1 to 32 characters of
+    /// Whether <paramref name="s"/> is a release-group type as OMLP
+    /// music 3 sends it: MusicBrainz's name lowercased, 1 to 32 characters of
     /// a–z 0–9 space . _ - /, with no space at either end. Open: a type the
     /// viewer's server doesn't know is kept as it is; the caller doesn't
     /// lowercase (Album isn't one).
@@ -468,8 +468,8 @@ public static partial class Music
 
     /// <summary>
     /// Whether <paramref name="value"/> is an identifier of a known scheme
-    /// for a title of <paramref name="kind"/>, in its form (MSFP
-    /// Media music 3.1): mbreleasegroup (albums), mbrecording (tracks), on mb titles
+    /// for a title of <paramref name="kind"/>, in its form (OMLP
+    /// music 3.1): mbreleasegroup (albums), mbrecording (tracks), on mb titles
     /// only; a local title carries no ids, and isrc and acoustid, which a
     /// viewer's server finds from mbrecording, are retired.
     /// </summary>
@@ -493,8 +493,8 @@ public static partial class Music
     public static double R128Gain(int q78) => (q78 / 256.0) + 5;
 
     /// <summary>
-    /// Reads one entry of a titles answer as OMLP listing 3.3 and MSFP
-    /// Media music 3.2 say: null, to skip it, when it isn't an object whose key
+    /// Reads one entry of a titles answer as OMLP listing 3.3 and OMLP
+    /// music 3.2 say: null, to skip it, when it isn't an object whose key
     /// and library are strings, when the key isn't a canonical music key of
     /// either scheme, when it has no name once cleaned, and for a track, when it is a track/mb whose album
     /// isn't an album/mb key, or has no copy left (a copies that isn't an

@@ -179,8 +179,8 @@ public sealed record GroupEvent
 
     /// <summary>
     /// Reads a payload: I-JSON, an object, each member this version knows
-    /// of its type and never null; unknown members ignored (MSFP
-    /// Media base 2.2). Absent settings members are their defaults (groups section 3.3).
+    /// of its type and never null; unknown members ignored (OMLP
+    /// base 2.2). Absent settings members are their defaults (groups section 3.3).
     /// </summary>
     /// <exception cref="ProtocolException"><see cref="ProtocolError.Json"/>.</exception>
     public static GroupEvent Read(ReadOnlySpan<byte> payload)

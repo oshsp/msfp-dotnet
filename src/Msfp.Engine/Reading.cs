@@ -4,8 +4,8 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// The catalog, on the reading side (MSFP
-// Media listing 2.2, 3.2 and 3.3): the libraries a peer offers this server, those wanted, and the
+// The catalog, on the reading side (OMLP
+// listing 2.2, 3.2 and 3.3): the libraries a peer offers this server, those wanted, and the
 // readings of their titles, kept in storage for the host's pages.
 public sealed partial class MsfpEngine
 {

@@ -1,7 +1,7 @@
 namespace Msfp.Protocol;
 
-// progress and stop (OMLP playing 3, 4, 5 and 6, MSFP
-// Media music 5.2): how an owning server reads them, and what they do to the
+// progress and stop (OMLP playing 3, 4, 5 and 6, OMLP
+// music 5.2): how an owning server reads them, and what they do to the
 // playback they name.
 public static partial class Playback
 {
@@ -143,8 +143,8 @@ public sealed record PlayReport
 }
 
 /// <summary>
-/// The playback a report names, as the owning server holds it (MSFP
-/// Media playing 5): its state (<see cref="Playback.StateStarted"/>,
+/// The playback a report names, as the owning server holds it (OMLP
+/// playing 5): its state (<see cref="Playback.StateStarted"/>,
 /// <see cref="Playback.StateActive"/>, <see cref="Playback.StateEnded"/>;
 /// any other is a playback of another pairing, or one never given), its
 /// purpose, title and music queue, when its play was answered, and the at

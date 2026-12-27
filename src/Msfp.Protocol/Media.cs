@@ -54,8 +54,8 @@ public static partial class Media
     private static partial Regex IntForm();
 
     /// <summary>
-    /// Whether <paramref name="s"/> may name a file of a stream (MSFP
-    /// Media fetching 1): 1 to 64 characters of A–Z a–z 0–9 . _ -, never "." or
+    /// Whether <paramref name="s"/> may name a file of a stream (OMLP
+    /// fetching 1): 1 to 64 characters of A–Z a–z 0–9 . _ -, never "." or
     /// "..", which a URL resolves as a folder, not a file.
     /// </summary>
     public static bool FileName(string s)
@@ -65,8 +65,8 @@ public static partial class Media
     }
 
     /// <summary>
-    /// The folder of queue entry <paramref name="n"/>'s stream (MSFP
-    /// Media fetching 1 and 3), under a playback's base (&lt;stream root&gt;&lt;ticket&gt;/):
+    /// The folder of queue entry <paramref name="n"/>'s stream (OMLP
+    /// fetching 1 and 3), under a playback's base (&lt;stream root&gt;&lt;ticket&gt;/):
     /// its file and master.m3u8 are there, and the bare names its playlists
     /// give resolve there.
     /// </summary>

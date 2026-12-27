@@ -274,8 +274,8 @@ public sealed partial class MsfpEngine
     /// Allow: GET to a 405 (HEAD and every method but GET get one).
     /// The 405 is the engine's on every media URL form
     /// (<see cref="MediaPath.TryParse"/>, and <c>&lt;ticket&gt;/image</c>),
-    /// whatever the ticket: live, ended or never given (MSFP
-    /// Media fetching 2.2); Fallback is given GETs only there. A host that answers its own
+    /// whatever the ticket: live, ended or never given (OMLP
+    /// fetching 2.2); Fallback is given GETs only there. A host that answers its own
     /// clients' HEAD (a copy presented as a file) does so on a route of its
     /// own.
     /// </summary>
@@ -445,8 +445,8 @@ public sealed partial class MsfpEngine
     }
 
     // Answers a media request of another method than GET with 405 (the
-    // host's sink adds Allow: GET), HEAD included, never 404 (MSFP
-    // Media fetching 2.2): null when it is a GET.
+    // host's sink adds Allow: GET), HEAD included, never 404 (OMLP
+    // fetching 2.2): null when it is a GET.
     private static StreamOutcome? MediaMethod(MsfpRequest request, IResponseSink output)
     {
         if (request.Method == "GET")

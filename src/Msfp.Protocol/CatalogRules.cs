@@ -39,8 +39,8 @@ public static class CatalogRules
         !string.IsNullOrEmpty(next) && ByteOrder(next, after ?? "") > 0;
 
     /// <summary>
-    /// Whether an owning server may send <paramref name="p"/> (MSFP
-    /// Media listing 3.1): at most <see cref="MaxPageTitles"/> keys and
+    /// Whether an owning server may send <paramref name="p"/> (OMLP
+    /// listing 3.1): at most <see cref="MaxPageTitles"/> keys and
     /// <see cref="MaxPageBytes"/>; in a whole-list answer, no gone, keys after
     /// after, and next the page's last key exactly when titles remain. In a
     /// changes answer, next is the owning server's call. A caller accepts any
@@ -107,8 +107,8 @@ public static class CatalogRules
 
     /// <summary>
     /// Whether <paramref name="s"/> may be an opaque part of a title key: a
-    /// local title's identifier, an extra's part after x/ (MSFP
-    /// Media listing 4.2). It has a library ID's form, 1 to 64 characters of
+    /// local title's identifier, an extra's part after x/ (OMLP
+    /// listing 4.2). It has a library ID's form, 1 to 64 characters of
     /// A–Z a–z 0–9 _ -, compared byte for byte, and follows a library ID's
     /// rule: chosen by the owning server, never computable from a media
     /// server's ID, a file, a path or a name.
@@ -208,8 +208,8 @@ public static class CatalogRules
         return (title, 200, "");
     }
 
-    // The content part of a kind the image call gives an image of (MSFP
-    // Media listing 4.4); null for another kind.
+    // The content part of a kind the image call gives an image of (OMLP
+    // listing 4.4); null for another kind.
     private static string? ImagePart(string kind) => kind switch
     {
         "movie" or "series" => Versions.PartVideo,
@@ -455,8 +455,8 @@ public sealed record CatalogPage
 
 /// <summary>
 /// Counts what an owning server puts in a page of titles, so that it ends
-/// the page early when the next entry would pass either bound (MSFP
-/// Media listing 3.1).
+/// the page early when the next entry would pass either bound (OMLP
+/// listing 3.1).
 /// </summary>
 /// <param name="reserve">What the answer takes, entries aside (<see cref="CatalogRules.PageReserve"/>, say).</param>
 public sealed class PageBudget(int reserve)
@@ -495,8 +495,8 @@ public sealed class PageBudget(int reserve)
 
 /// <summary>
 /// The bounds of a local title's description: the catalog's
-/// (<see cref="Local"/>), or a content part's own for its titles (MSFP
-/// Media listing 4.3).
+/// (<see cref="Local"/>), or a content part's own for its titles (OMLP
+/// listing 4.3).
 /// </summary>
 /// <param name="NameRequired">The kind carries a name; without one the title is skipped.</param>
 /// <param name="MaxName">The name's longest, in code points.</param>
@@ -512,8 +512,8 @@ public sealed record DescriptionBounds(bool NameRequired, int MaxName, int MinYe
 }
 
 /// <summary>
-/// What a caller keeps of a local title's description (MSFP
-/// Media listing 4.3). It is the owning server's, shown as such, never sent on to
+/// What a caller keeps of a local title's description (OMLP
+/// listing 4.3). It is the owning server's, shown as such, never sent on to
 /// another peer.
 /// </summary>
 /// <param name="Name">Cleaned text, never markup; "" when absent.</param>

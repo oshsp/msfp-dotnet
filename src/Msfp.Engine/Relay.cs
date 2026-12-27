@@ -5,8 +5,8 @@ using Msfp.Protocol;
 
 namespace Msfp;
 
-// Media, on the viewer's side (OMLP fetching 2 and 3, MSFP
-// Media video 6): the relay. The host's viewer route maps its own URL to a MediaPath
+// Media, on the viewer's side (OMLP fetching 2 and 3, OMLP
+// video 6): the relay. The host's viewer route maps its own URL to a MediaPath
 // and calls FetchAsync; the engine fetches from the peer's stream root with
 // the playback's ticket, which never leaves the engine, and checks
 // everything before a byte reaches the viewer.
@@ -395,8 +395,8 @@ public sealed partial class MsfpEngine
     private static string StrongETag(string? h) =>
         h is { Length: >= 2 } && h[0] == '"' && h[^1] == '"' && Playback.Id(h[1..^1]) ? h[1..^1] : "";
 
-    // Relays the file of a playback, or of a queue entry (MSFP
-    // Media fetching 3.2): its answer checked against the copy's etag and exact size (learnt
+    // Relays the file of a playback, or of a queue entry (OMLP
+    // fetching 3.2): its answer checked against the copy's etag and exact size (learnt
     // from the first answer when the catalog didn't give them), a 206 only
     // for the range asked, never more than its length.
     private async Task RelayFileAsync(RemotePlay rm, int entry, HttpResponseMessage res, ResponseHeaders headers, string range, ByteRange want,

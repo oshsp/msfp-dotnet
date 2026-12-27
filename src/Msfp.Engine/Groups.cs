@@ -522,8 +522,8 @@ public sealed partial class MsfpEngine
     }
 
     /// <summary>
-    /// Chooses whether this server shares its local titles (MSFP
-    /// Media listing 4.3) with a group, in the libraries it offers it: off by
+    /// Chooses whether this server shares its local titles (OMLP
+    /// listing 4.3) with a group, in the libraries it offers it: off by
     /// default. A change forces a whole reading on every link through it.
     /// </summary>
     /// <param name="id">The group's ID.</param>

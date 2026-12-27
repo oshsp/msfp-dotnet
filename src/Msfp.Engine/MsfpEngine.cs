@@ -14,8 +14,8 @@ namespace Msfp;
 /// and 19: still a draft, and one that doesn't pair with the draft before it
 /// (0.7.1-preview and before). MSFP carries OMLP version 0
 /// (https://github.com/oshsp/omlp), the language of titles, copies
-/// and playbacks, between servers: the language's rules are cited as MSFP
-/// Media's (base, listing, playing, fetching, video, music), the
+/// and playbacks, between servers: the language's rules are cited as OMLP's
+/// (base, listing, playing, fetching, video, music), the
 /// federation's as MSFP's.
 /// </summary>
 /// <remarks>
@@ -25,8 +25,8 @@ namespace Msfp;
 /// order of preference: the file's media type, the MSFP registry's codec
 /// and subtitle tokens, RFC 6381 codecs strings, H.273 colour, exact values,
 /// the layout of its previews), a playback and a media. The engine maps no
-/// names: a value it doesn't know is sent and kept as it is (MSFP
-/// Media base 3). The owning side chooses nothing: a peer's play plays the
+/// names: a value it doesn't know is sent and kept as it is (OMLP
+/// base 3). The owning side chooses nothing: a peer's play plays the
 /// copy and the audio it names, else the first copy and the file's default
 /// audio, and the engine decides what is served for the delivery asked
 /// (<see cref="Served"/>; without one, the defined baseline, each stream

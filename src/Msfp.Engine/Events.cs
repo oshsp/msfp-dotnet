@@ -296,8 +296,8 @@ public sealed record CatalogReadEnded(string Peer, string Name, int Titles, bool
 
 /// <summary>
 /// Libraries this server wants of a peer (their public IDs) weren't in its
-/// last libraries answer: it no longer offers them (MSFP
-/// Media listing 2.2). Their titles go with the next reading.
+/// last libraries answer: it no longer offers them (OMLP
+/// listing 2.2). Their titles go with the next reading.
 /// </summary>
 /// <param name="Peer">The peer's ID.</param>
 /// <param name="Name">Its name.</param>

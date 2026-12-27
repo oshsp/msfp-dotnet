@@ -3,8 +3,8 @@ using System.Collections.Frozen;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// Language tags as a server sends them (OMLP listing 3, MSFP
-/// Media base 2.3): media servers often give a file's ISO 639-2 code, /B
+/// Language tags as a server sends them (OMLP listing 3, OMLP
+/// base 2.3): media servers often give a file's ISO 639-2 code, /B
 /// ("fre", "ger", "chi") or /T ("fra", "deu", "zho"); MSFP sends the ISO
 /// 639-1 code ("fr", "de", "zh"), with the rest of the tag kept, in BCP
 /// 47's case conventions ("fre-ca" is sent "fr-CA"); und, mul, zxx and

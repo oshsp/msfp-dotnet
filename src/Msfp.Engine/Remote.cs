@@ -9,8 +9,8 @@ namespace Msfp;
 
 /// <summary>
 /// What the host asks of a peer's title for one viewer session: one
-/// playback serves one viewer session, never two (MSFP
-/// Media playing 2.7). The host chooses the copy and its tracks: it has every copy's facts
+/// playback serves one viewer session, never two (OMLP
+/// playing 2.7). The host chooses the copy and its tracks: it has every copy's facts
 /// in the catalog and knows its device.
 /// </summary>
 public sealed record PlayRequest
@@ -21,8 +21,8 @@ public sealed record PlayRequest
     /// <summary>
     /// <see cref="Playback.PurposePlay"/> ("" too), <see cref="Playback.PurposeDownload"/>
     /// or <see cref="Playback.PurposeScan"/>: a download only of a peer whose
-    /// limits allow downloads, of delivery file or a sized transcode (MSFP
-    /// Media playing 6); a scan only of a peer whose limits allow scans,
+    /// limits allow downloads, of delivery file or a sized transcode (OMLP
+    /// playing 6); a scan only of a peer whose limits allow scans,
     /// always of delivery file (section 8), for the host's media server's
     /// reads to list a file, never to watch it.
     /// </summary>
@@ -40,8 +40,8 @@ public sealed record PlayRequest
     /// server must play (OMLP playing 2.7). The host chooses it from
     /// the copy's facts and what its device plays: a copy whose mediaType,
     /// codec or threeD it doesn't know, or whose codecs it can't read
-    /// (<see cref="Rfc6381.Read"/>), is one it can't play as it is (MSFP
-    /// Media base 3). A delivery refused is <see cref="MsfpError.DeliveryRefused"/>,
+    /// (<see cref="Rfc6381.Read"/>), is one it can't play as it is (OMLP
+    /// base 3). A delivery refused is <see cref="MsfpError.DeliveryRefused"/>,
     /// a target refused <see cref="MsfpError.TargetRefused"/>: ask again with
     /// another one (<see cref="MsfpException.Instead"/> names those the peer
     /// would serve, when it says), or none. The engine never sends a
@@ -81,8 +81,8 @@ public sealed record PlayRequest
     public string VersionId { get; init; } = "";
 
     /// <summary>
-    /// For a track, the tracks to play after it, at most 5 (MSFP
-    /// Media music 5.2), each with its copy and its own delivery when it names
+    /// For a track, the tracks to play after it, at most 5 (OMLP
+    /// music 5.2), each with its copy and its own delivery when it names
     /// them: prepared under the same playback.
     /// </summary>
     public IReadOnlyList<QueuedTrack> Queue { get; init; } = [];
@@ -233,8 +233,8 @@ public sealed record RemotePlayback
 public sealed record RemoteEntry(int Place, string Title, string VersionId, string Method, string Protocol, string MimeType, long DurationMs);
 
 /// <summary>
-/// What a viewer did with a download away from this server (MSFP
-/// Media playing 3, 4 and 6): where it was, when, in which track of a queue (its
+/// What a viewer did with a download away from this server (OMLP
+/// playing 3, 4 and 6): where it was, when, in which track of a queue (its
 /// key; "" for the title), and whether it stopped there.
 /// </summary>
 /// <param name="PositionMs">Where it was.</param>
@@ -329,8 +329,8 @@ public sealed partial class MsfpEngine
     private readonly Dictionary<string, int> _stopping = new(StringComparer.Ordinal);
     private int _leftoversStopped;
 
-    // A transcode's targets as sent, in the steps MSFP gives them (MSFP
-    // Media playing 2.7): the bitrate a whole 1,000, from 1,000; the height stepped
+    // A transcode's targets as sent, in the steps MSFP gives them (OMLP
+    // playing 2.7): the bitrate a whole 1,000, from 1,000; the height stepped
     // down to one of Video.Heights (480 below 480); video's targets left out
     // for a track.
     internal static TranscodeTargets? TargetsAsSent(TranscodeTargets? t, bool video)
@@ -421,8 +421,8 @@ public sealed partial class MsfpEngine
             }
         }
 
-        // The playback it replaces: named to the peer when it is there (MSFP
-        // Media playing 2.3); one elsewhere is stopped first.
+        // The playback it replaces: named to the peer when it is there (OMLP
+        // playing 2.3); one elsewhere is stopped first.
         RemotePlay? old = null;
         if (request.Replaces.Length > 0 && (old = LiveRemote(request.Replaces)) is not null && old.Peer != p.Id)
         {
@@ -624,8 +624,8 @@ public sealed partial class MsfpEngine
         return rm.View;
     }
 
-    // Checks and cleans a peer's play answer (OMLP playing 2.3, MSFP
-    // Media video 5.3, OMLP music 5.2), its URLs built from the peer's stream
+    // Checks and cleans a peer's play answer (OMLP playing 2.3, OMLP
+    // video 5.3, OMLP music 5.2), its URLs built from the peer's stream
     // root and the answer's ticket: null, and why, when it breaks a "must".
     private async Task<(RemotePlay? Remote, string Why)> ReadPlayAsync(PeerRecord p, byte[] raw, PlayRequest req, IReadOnlyList<QueueAsk> asked,
         string purpose, bool audioOnly, CancellationToken ct)
@@ -711,8 +711,8 @@ public sealed partial class MsfpEngine
         return (rm, "");
     }
 
-    // Whether a transcode's targets are of their forms (MSFP
-    // Media playing 2.7): codecs and the range tokens.
+    // Whether a transcode's targets are of their forms (OMLP
+    // playing 2.7): codecs and the range tokens.
     private static bool TargetsWellFormed(TranscodeTargets t) =>
         new[] { t.VideoCodec, t.AudioCodec, t.Range }.All(x => x.Length == 0 || Names.IsToken(x));
 

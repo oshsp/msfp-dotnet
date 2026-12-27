@@ -51,8 +51,8 @@ internal sealed class SheetCache
     }
 }
 
-// The previews call (OMLP video 5.6) and the lyrics call (MSFP
-// Media music 6), both ways: a ticket for a copy's seek-bar previews outside a
+// The previews call (OMLP video 5.6) and the lyrics call (OMLP
+// music 6), both ways: a ticket for a copy's seek-bar previews outside a
 // playback, which is no playback; a track's lyrics, with no ticket at all.
 public sealed partial class MsfpEngine
 {
@@ -491,8 +491,8 @@ public sealed partial class MsfpEngine
 
     /// <summary>
     /// Asks a peer for the lyrics of one of its tracks' copies kept here whose
-    /// description says it has some (OMLP music 6), cleaned as MSFP
-    /// Media music 6 says (<see cref="Music.ReadLyrics"/>). The host keeps them
+    /// description says it has some (OMLP music 6), cleaned as OMLP
+    /// music 6 says (<see cref="Music.ReadLyrics"/>). The host keeps them
     /// while the copy's etag holds.
     /// </summary>
     /// <param name="peer">The peer's ID.</param>

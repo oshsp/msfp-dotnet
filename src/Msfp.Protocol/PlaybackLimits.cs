@@ -2,8 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol;
 
-// The limits a libraries answer sends (MSFP playback section 5, MSFP
-// Media music 5.1): what a caller keeps of them, and how an owning server
+// The limits a libraries answer sends (MSFP playback section 5, OMLP
+// music 5.1): what a caller keeps of them, and how an owning server
 // counts a play against them (OMLP playing 2.2 and 6, MSFP playback
 // sections 6 and 8).
 public static partial class Playback
@@ -295,8 +295,8 @@ public sealed record PlaybackLimits
     }
 
     /// <summary>
-    /// The transcode a playback that converts needs (MSFP
-    /// Media playing 2.6 and 6): for a play, one of the pairing's transcodes and one of the
+    /// The transcode a playback that converts needs (OMLP
+    /// playing 2.6 and 6): for a play, one of the pairing's transcodes and one of the
     /// server's budget; for a download, one of the server's budget only. A
     /// 503 server-busy without; null with.
     /// </summary>

@@ -149,8 +149,8 @@ public sealed class FolderTests : IDisposable
         Assert.Equal("heat file", sink.Text);
     }
 
-    // A file's own subtitle tracks listed with the .vtt beside it (MSFP
-    // Media video 3.3: a copy lists all its subtitle tracks), told not served
+    // A file's own subtitle tracks listed with the .vtt beside it (OMLP
+    // video 3.3: a copy lists all its subtitle tracks), told not served
     // apart; an AVI read. With ffprobe, on the media in EXAMPLE_MEDIA:
     // subs.mkv (h264, aac, SubRip fr, ASS en forced) and film.avi (mpeg4,
     // mp3), made with ffmpeg (testsrc and sine, 2 s); skipped otherwise (the

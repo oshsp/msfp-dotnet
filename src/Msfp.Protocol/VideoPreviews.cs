@@ -28,8 +28,8 @@ public sealed record PreviewsAnswer(string Ticket, string ETag);
 public sealed record ServedSubtitle(string Id, string Form, bool Ass = false);
 
 /// <summary>
-/// Seek-bar previews and the video members of play's answer (MSFP
-/// Media video 5.3 to 5.6): the previews call's request and answer, the
+/// Seek-bar previews and the video members of play's answer (OMLP
+/// video 5.3 to 5.6): the previews call's request and answer, the
 /// subtitles served apart and the copy's fonts.
 /// </summary>
 public static partial class Video
@@ -115,8 +115,8 @@ public static partial class Video
         Copies.Integer(fontCount, 0, Font.MaxFonts, out var n) ? (int)n : 0;
 
     /// <summary>
-    /// Reads a previews request as the owning server does (MSFP
-    /// Media video 5.6). Whether it offers the caller that title and copy, with a
+    /// Reads a previews request as the owning server does (OMLP
+    /// video 5.6). Whether it offers the caller that title and copy, with a
     /// previewLayout in the catalog, is its own to check (404 otherwise); 404
     /// not-supported when video is off comes first, before the body is read.
     /// </summary>

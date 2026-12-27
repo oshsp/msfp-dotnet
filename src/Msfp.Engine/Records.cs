@@ -761,8 +761,8 @@ public sealed record Leftover(
     [property: JsonPropertyName("playbackId")] string PlaybackId);
 
 /// <summary>
-/// A download kept for its late reports, 30 days after it started (MSFP
-/// Media playing 6), so that a restart keeps them. Of a peer's download
+/// A download kept for its late reports, 30 days after it started (OMLP
+/// playing 6), so that a restart keeps them. Of a peer's download
 /// here (<see cref="Viewer"/> false): <see cref="Id"/> is the playback ID
 /// given to the peer, <see cref="Handle"/> the host's, <see cref="LastAt"/>
 /// the at of the latest report kept. Of this server's download on a peer

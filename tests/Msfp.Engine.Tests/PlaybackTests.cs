@@ -642,8 +642,8 @@ public sealed class PlaybackTests
     // A host's start of another method than the engine decided is the host's
     // failure: without delivery, a copy outside the baseline (here no colour
     // stated, so not known BT.709) must be transcoded; a host that says remux
-    // is stopped, and the peer gets a 500, never the method (MSFP
-    // Media playing 2.3 and 2.7).
+    // is stopped, and the peer gets a 500, never the method (OMLP
+    // playing 2.3 and 2.7).
     [Fact]
     public async Task StartedMethodAsDecided()
     {

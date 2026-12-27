@@ -283,8 +283,8 @@ public class VideoTests
         Assert.Null(new VideoKey("movie", "tmdb", 1).Parent);
     }
 
-    // What a receiver keeps of a title (OMLP listing 3.3, MSFP
-    // Media video 3.1): a bad member skipped, or counted as absent, not the whole title.
+    // What a receiver keeps of a title (OMLP listing 3.3, OMLP
+    // video 3.1): a bad member skipped, or counted as absent, not the whole title.
     [Fact]
     public void ReadVideoTitle()
     {

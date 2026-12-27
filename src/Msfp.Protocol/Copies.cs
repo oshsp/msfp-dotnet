@@ -222,8 +222,8 @@ public sealed record PreviewLayout(int TileWidth, int TileHeight, int Columns, i
 }
 
 /// <summary>
-/// The copies of a film, an episode or an extra (MSFP
-/// Media video 3.2 to 3.8): their bounds, what a viewer's server keeps of them, how an owning
+/// The copies of a film, an episode or an extra (OMLP
+/// video 3.2 to 3.8): their bounds, what a viewer's server keeps of them, how an owning
 /// server writes them, and the order the implementers' notes advise.
 /// </summary>
 public static partial class Copies

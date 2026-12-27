@@ -69,8 +69,8 @@ public sealed record Encoders
 }
 
 /// <summary>
-/// What the engine has decided a play serves of the copy (MSFP
-/// Media playing 2.7): the method; what it serves of the video ("" for a copy with
+/// What the engine has decided a play serves of the copy (OMLP
+/// playing 2.7): the method; what it serves of the video ("" for a copy with
 /// no video) and of the audio, <see cref="Names.Copy"/> for a stream left
 /// unchanged, else the codec it becomes; for a transcode, its targets, the
 /// baseline's values for those left out (MaxHeight 0: the copy's own height)

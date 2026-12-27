@@ -34,8 +34,8 @@ public sealed class PlatformTests
         Assert.Equal(1, h.Starts()[^1].Parts);
     }
 
-    // A media server's ISO 639-2 codes go out as ISO 639-1 tags (MSFP
-    // Media listing 3), in titles and tracks.
+    // A media server's ISO 639-2 codes go out as ISO 639-1 tags (OMLP
+    // listing 3), in titles and tracks.
     [Fact]
     public async Task MediaServerLanguageCodes()
     {

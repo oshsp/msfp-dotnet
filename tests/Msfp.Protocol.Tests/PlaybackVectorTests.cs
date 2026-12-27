@@ -17,8 +17,8 @@ public partial class PlaybackVectorTests
     private const string Media = "media/v0/playing.json";
     private const string Carrier = "msfp/v0/playback.json";
 
-    // Title keys as the vectors write them (OMLP video 4, MSFP
-    // Media music 2), the kinds play takes, local schemes and extras included.
+    // Title keys as the vectors write them (OMLP video 4, OMLP
+    // music 2), the kinds play takes, local schemes and extras included.
     private const string PbId = "[1-9][0-9]{0,9}";
     private const string PbOpaque = "[A-Za-z0-9_-]{1,64}";
     private const string PbSeries = "series/(tmdb|tvdb)/" + PbId + "|series/local/" + PbOpaque;

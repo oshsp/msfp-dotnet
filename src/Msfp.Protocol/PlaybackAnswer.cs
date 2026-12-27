@@ -18,8 +18,8 @@ public static partial class Playback
     public const string ProtocolFile = "file";
 
     /// <summary>
-    /// Checks and cleans play's answer (OMLP playing 2.3, MSFP
-    /// Media video 5.3) against what the viewer's server asked and knows
+    /// Checks and cleans play's answer (OMLP playing 2.3, OMLP
+    /// video 5.3) against what the viewer's server asked and knows
     /// (<paramref name="asked"/>). Refused (null): a body that isn't an
     /// I-JSON object, null at its top; id or ticket not of the opaque form;
     /// protocol not hls or file, or not the delivery's (file for file, hls
@@ -256,8 +256,8 @@ public sealed record PlayAnswer
     public string AudioTrack { get; init; } = "";
 
     /// <summary>
-    /// Whether the playlist carries every audio track as a rendition (MSFP
-    /// Media fetching 3.1), so that switching tracks needs no new playback; false
+    /// Whether the playlist carries every audio track as a rendition (OMLP
+    /// fetching 3.1), so that switching tracks needs no new playback; false
     /// when the owning server made none (or the stream is a file).
     /// </summary>
     public bool AudioRenditions { get; init; }

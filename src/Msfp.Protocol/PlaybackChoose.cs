@@ -2,8 +2,8 @@ using System.Globalization;
 
 namespace Msfp.Protocol;
 
-// What an owning server plays and serves for a play (MSFP
-// Media playing 2.2, 2.6 and 2.7): the copy and the audio the request names, else the
+// What an owning server plays and serves for a play (OMLP
+// playing 2.2, 2.6 and 2.7): the copy and the audio the request names, else the
 // first copy and the file's default audio; whether it refuses the delivery
 // asked of that copy (step 7); what the baseline serves without delivery;
 // and whether the playback takes a transcode. The viewer's server chooses:
@@ -188,8 +188,8 @@ public static partial class Playback
     }
 
     /// <summary>
-    /// What the owning server serves of a copy without delivery (MSFP
-    /// Media playing 2.7): the baseline, every stream already within it left
+    /// What the owning server serves of a copy without delivery (OMLP
+    /// playing 2.7): the baseline, every stream already within it left
     /// unchanged (<see cref="Names.Copy"/>), else converted to the baseline's
     /// codec; a remux when both are left unchanged, else a transcode. The
     /// video for a copy with video only: H.264 at most High profile and level
@@ -219,8 +219,8 @@ public static partial class Playback
     }
 
     /// <summary>
-    /// Whether a play of <paramref name="copy"/> takes a transcode (MSFP
-    /// Media playing 2.6, MSFP playback section 6): a delivery transcode, unless it converts
+    /// Whether a play of <paramref name="copy"/> takes a transcode (OMLP
+    /// playing 2.6, MSFP playback section 6): a delivery transcode, unless it converts
     /// nothing: its video copy (or the copy has no video) and its audio copy
     /// (or the copy has no audio track), so an audio-only copy with
     /// audioCodec copy takes none; the baseline when it converts a stream

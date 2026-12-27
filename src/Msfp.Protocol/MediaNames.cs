@@ -140,8 +140,8 @@ public static partial class Media
     }
 
     /// <summary>
-    /// The Content-Type a viewer's server relays a copy's file with (MSFP
-    /// Media fetching 3): the copy's own mediaType from the catalog when it is
+    /// The Content-Type a viewer's server relays a copy's file with (OMLP
+    /// fetching 3): the copy's own mediaType from the catalog when it is
     /// a video/ or audio/ media type (OMLP base 3);
     /// application/octet-stream when it has none or another (text/html,
     /// image/svg+xml…): a peer never makes this server serve a page from its

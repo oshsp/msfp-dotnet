@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// What a viewer's server decides by in a stream's codecs string (MSFP
-/// Media video 3.5): the parts it reads (profile, tier, level, chroma, HEVC's
+/// What a viewer's server decides by in a stream's codecs string (OMLP
+/// video 3.5): the parts it reads (profile, tier, level, chroma, HEVC's
 /// constraint bytes, AAC's mp4a part), the parts it ignores left out (H.264
 /// constraint flags, HEVC compatibility flags, VP9 level, AV1 colour),
 /// bitDepth from the stream's own field when it has one (the authoritative
@@ -89,8 +89,8 @@ public static partial class Rfc6381
     public static string? DolbyVisionEntry(string baseFourCC) => DvEntry.GetValueOrDefault(baseFourCC);
 
     /// <summary>
-    /// Reads a stream's or a track's codecs as a viewer's server does (MSFP
-    /// Media video 3.5), given the stream as kept: its codec, its codecs
+    /// Reads a stream's or a track's codecs as a viewer's server does (OMLP
+    /// video 3.5), given the stream as kept: its codec, its codecs
     /// (<paramref name="codecs"/>, null when absent), its own bitDepth and its
     /// dv. Null when the viewer's server treats the copy as one it can't play
     /// as it is, <paramref name="why"/> saying why: codecs missing where it is

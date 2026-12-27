@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace Msfp.Protocol;
 
 /// <summary>
-/// Playback (MSFP playback, OMLP video 5) and its media's URLs (MSFP
-/// Media fetching 1, OMLP video 6.1): the forms of what a play answer gives,
+/// Playback (MSFP playback, OMLP video 5) and its media's URLs (OMLP
+/// fetching 1, OMLP video 6.1): the forms of what a play answer gives,
 /// as the viewer's server checks them.
 /// </summary>
 public static partial class Playback
@@ -107,8 +107,8 @@ public static partial class Playback
 }
 
 /// <summary>
-/// The media URLs a viewer's server builds (OMLP fetching 1, MSFP
-/// Media video 6.1, OMLP music 5.2): answers carry no URLs, so every one is the
+/// The media URLs a viewer's server builds (OMLP fetching 1, OMLP
+/// video 6.1, OMLP music 5.2): answers carry no URLs, so every one is the
 /// owning server's stream root, a ticket an answer gave and a fixed name,
 /// and a viewer's server never fetches an address a peer wrote. The ticket
 /// must have been checked against its form (<see cref="Playback.Id"/>); the

@@ -73,8 +73,8 @@ public static partial class Ass
     /// Part <paramref name="n"/> of a whole ASS or SSA track, for an owning
     /// server that holds its subtitles as one file: the track rebuilt as
     /// <see cref="TryRebuildWhole"/> does, its header and the events that
-    /// show during the part's stretch (OMLP fetching 3.4, MSFP
-    /// Media video 6.4). A part with no event is valid. False when the track is refused,
+    /// show during the part's stretch (OMLP fetching 3.4, OMLP
+    /// video 6.4). A part with no event is valid. False when the track is refused,
     /// or its part holds more events than a part may.
     /// </summary>
     /// <param name="track">The whole track.</param>

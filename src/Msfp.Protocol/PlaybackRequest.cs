@@ -3,8 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace Msfp.Protocol;
 
-// play's request (OMLP playing 2.1, 2.2 and 2.7, MSFP
-// Media video 5.1): what a viewer's server asks for, and how an owning server reads it,
+// play's request (OMLP playing 2.1, 2.2 and 2.7, OMLP
+// video 5.1): what a viewer's server asks for, and how an owning server reads it,
 // refusing what step 1 of section 2.2 refuses. The request says nothing of
 // the viewer's device: the viewer's server asks for a delivery, or leaves
 // it out for the baseline.
@@ -656,8 +656,8 @@ public sealed record PlayRequest
     public string VersionId { get; init; } = "";
 
     /// <summary>
-    /// The playback of the caller's this one replaces, "" for none (MSFP
-    /// Media playing 2.3): to change the audio, the copy, the delivery or
+    /// The playback of the caller's this one replaces, "" for none (OMLP
+    /// playing 2.3): to change the audio, the copy, the delivery or
     /// the quality. The source counts both as one; once this one is
     /// answered 200, the old one is over.
     /// </summary>

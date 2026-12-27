@@ -317,8 +317,8 @@ internal sealed record OfferedCopy(string Handle, Copy Copy, string Lyrics = "")
 }
 
 /// <summary>
-/// Paces a download's bytes at its speed cap (OMLP playing 6, MSFP
-/// Media fetching 4.3): over any 10 seconds, never more than the cap allows, all
+/// Paces a download's bytes at its speed cap (OMLP playing 6, OMLP
+/// fetching 4.3): over any 10 seconds, never more than the cap allows, all
 /// its fetches together; it slows the body, never refuses. It lets a
 /// second's worth through at once and refills at nine tenths of the cap, so
 /// that a second's burst and nine seconds' refill stay within ten seconds'
@@ -496,8 +496,8 @@ public sealed partial class MsfpEngine
     }
 
     // The copies of exactly that title the peer may play here, as the
-    // catalog sends them to it (OMLP playing 2.2, step 3; MSFP
-    // Media video 3.7: in the host's order of preference), and the host's libraries holding it among those
+    // catalog sends them to it (OMLP playing 2.2, step 3; OMLP
+    // video 3.7: in the host's order of preference), and the host's libraries holding it among those
     // offered; none when the title isn't sent to the peer.
     private async Task<(List<OfferedCopy> Copies, List<string> Libraries)> OfferedCopiesAsync(PeerRecord p, string key, CancellationToken ct)
     {
@@ -759,8 +759,8 @@ public sealed partial class MsfpEngine
 
         // The queue: each entry's copy (the one it names, else its first) and
         // its own delivery, else the request's; one not offered, of no such
-        // copy, or that can't be served so keeps its place empty (MSFP
-        // Media music 5.2). A codec not made refuses the request.
+        // copy, or that can't be served so keeps its place empty (OMLP
+        // music 5.2). A codec not made refuses the request.
         var queued = new List<QueuedCopy>();
         var queueCopies = new Dictionary<int, OfferedCopy>();
         var queueTranscodes = false;
@@ -1181,8 +1181,8 @@ public sealed partial class MsfpEngine
     }
 
     // Ends a live playback, once: its ticket stops working at once, its open
-    // responses are cut, its stream is freed, the host is told (MSFP
-    // Media playing 5).
+    // responses are cut, its stream is freed, the host is told (OMLP
+    // playing 5).
     private void EndPlayback(LivePlayback pb, EndReason why)
     {
         lock (_plays)
@@ -1478,8 +1478,8 @@ public sealed partial class MsfpEngine
     private Task<Answer> StopAsync(CallRequest req, CancellationToken ct) => ReportAsync(req, Playback.CallStop, ct);
 
     /// <summary>
-    /// Ends a peer's playback here from the host's side, for why (MSFP
-    /// Media playing 5): <see cref="EndReason.Operator"/> when the operator stops
+    /// Ends a peer's playback here from the host's side, for why (OMLP
+    /// playing 5): <see cref="EndReason.Operator"/> when the operator stops
     /// it, <see cref="EndReason.Expired"/> or <see cref="EndReason.TooLong"/>
     /// when the host's own idle or time rules end it,
     /// <see cref="EndReason.NotOffered"/> when its copy is no longer shared.

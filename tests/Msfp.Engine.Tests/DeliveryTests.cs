@@ -574,8 +574,8 @@ public sealed class DeliveryTests
     }
 
     // previews on demand, under a ticket of their own that is no playback, or
-    // under a playback's; lyrics with none (OMLP video 5.5 and 5.6, MSFP
-    // Media music 6).
+    // under a playback's; lyrics with none (OMLP video 5.5 and 5.6, OMLP
+    // music 6).
     [Fact]
     public async Task PreviewsAndLyrics()
     {

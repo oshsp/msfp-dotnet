@@ -243,8 +243,8 @@ public interface IGroupsTx
 
 /// <summary>
 /// What a transaction implements, besides <see cref="IStoreTx"/>, to keep
-/// downloads for their late reports across restarts (MSFP
-/// Media playing 6): those of peers here, and this server's on peers. The shipped stores
+/// downloads for their late reports across restarts (OMLP
+/// playing 6): those of peers here, and this server's on peers. The shipped stores
 /// implement it; without it, downloads are kept in memory only, and a
 /// restart forgets them (a late report then gets 410, or
 /// <see cref="MsfpError.NotFound"/>).

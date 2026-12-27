@@ -295,8 +295,8 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
             ? await File.ReadAllBytesAsync(it.Image, ct)
             : throw new MsfpException(MsfpError.NotFound);
 
-    // Describes a video file as the catalog lists a copy (MSFP
-    // Media video 3.2): its exact size, its media type and etag, what ffprobe says of it
+    // Describes a video file as the catalog lists a copy (OMLP
+    // video 3.2): its exact size, its media type and etag, what ffprobe says of it
     // (Probes.cs, with the Msfp.Describe package), its .vtt subtitles
     // (numbered after the file's streams; the file's own tracks first, at
     // most 64 in all), its previews' layout. Its ID is its
@@ -398,8 +398,8 @@ internal sealed partial class Folder(string dir) : ICatalog, IImages, IPlayback,
     /// baseline ffmpeg makes (Baseline.cs): a transcode, or the streams
     /// copied into MPEG-TS. It makes no transcode asked
     /// by delivery, and no audio renditions, which the answer then says
-    /// (<see cref="Started"/>'s AudioRenditions false: MSFP
-    /// Media playing 2.3). The handle is the protocol and the file's path.
+    /// (<see cref="Started"/>'s AudioRenditions false: OMLP
+    /// playing 2.3). The handle is the protocol and the file's path.
     /// </summary>
     public ValueTask<Started> StartAsync(StartRequest request, CancellationToken ct)
     {
