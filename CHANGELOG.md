@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.14.0-preview (2026-12-26): OMLP, formerly MSFP Media
+
+Names as in msfp-go v0.16.0.
+
+### Changed
+- MSFP Media is renamed OMLP, the Open Media Library Protocol
+  (github.com/oshsp/omlp): `Discovery.MsfpMediaVersions` is
+  `Discovery.OmlpVersions`, `Discovery.MsfpMedia` is `Discovery.Omlp`,
+  and the discovery document's `msfpMedia` is `omlp` (MSFP core section
+  10.1). A peer's `msfpMedia` is ignored, as any unknown member; it was
+  for information only.
+- The repository is github.com/oshsp/msfp-dotnet (the organization is
+  renamed oshsp, Open Self-Hosted Server Protocols); the packages' links
+  follow.
+
 ## v0.13.0-preview (2026-12-11): confirmed rotations name their key, files probed as opened, ID3 sniffing
 
 Matches msfp-go v0.14.2.
