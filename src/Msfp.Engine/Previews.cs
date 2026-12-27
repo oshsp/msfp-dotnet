@@ -493,7 +493,9 @@ public sealed partial class MsfpEngine
     /// Asks a peer for the lyrics of one of its tracks' copies kept here whose
     /// description says it has some (OMLP music 6), cleaned as OMLP
     /// music 6 says (<see cref="Music.ReadLyrics"/>). The host keeps them
-    /// while the copy's etag holds.
+    /// with the copy's Etag and LyricsRevision as they were before this call,
+    /// and asks again once either is another, the revision appearing or
+    /// disappearing included.
     /// </summary>
     /// <param name="peer">The peer's ID.</param>
     /// <param name="key">The track's key.</param>

@@ -748,5 +748,5 @@ public static partial class Copies
     // A chapter's name made plain text and cut; null when it isn't a
     // string or nothing is left.
     private static string? Text(JsonNode? node, int max) =>
-        JsonMembers.AsString(node) is { } s && Music.CleanText(s, max) is { Length: > 0 } t ? t : null;
+        JsonMembers.AsString(node) is { } s && Music.CleanName(s, max) is { Length: > 0 } t ? t : null;
 }

@@ -53,7 +53,7 @@ public static class Problems
     /// <summary>None of these: as the call's own text says.</summary>
     public const string MeansOther = "other";
 
-    /// <summary>What a caller tells its viewer of a refused play (<see cref="PlayRefusalReading.Tells"/>): delivery-refused, target-refused; another delivery or targets.</summary>
+    /// <summary>What a caller tells its viewer of a refused play (<see cref="PlayRefusalReading.Tells"/>): delivery-refused, target-refused; another delivery or targets; playback-stopped: a new requestId.</summary>
     public const string TellsAskAgain = "asks again";
 
     /// <summary>not-playable; any 400, 404 or 500.</summary>
@@ -211,8 +211,10 @@ public static class Problems
     /// 429 and a 503. A 409 is read by its type: delivery-refused and
     /// target-refused ask again (with <see cref="ReadInstead"/>), not-playable
     /// is not playable, any other type (a carrier's, one not known, none, a
-    /// body that isn't JSON) busy now. Any other refusal is not playable;
-    /// gone drops the title too.
+    /// body that isn't JSON) busy now. A 410 playback-stopped,
+    /// whose requestId's playback has ended, asks again, with a new
+    /// requestId. Any other refusal is not playable; gone drops the title
+    /// too.
     /// </summary>
     public static PlayRefusalReading ReadPlayRefusal(int status, bool signed, ReadOnlySpan<byte> body, string purpose)
     {
@@ -242,6 +244,11 @@ public static class Problems
         if (status == 409 && type != Playback.ProblemNotPlayable)
         {
             return new PlayRefusalReading { Tells = TellsAskAgain, Instead = ReadInstead(body, purpose) };
+        }
+
+        if (status == 410 && type == Playback.ProblemStopped)
+        {
+            return new PlayRefusalReading { Tells = TellsAskAgain };
         }
 
         return new PlayRefusalReading { Tells = TellsNotPlayable, DropTitle = status == 404 && type == Playback.ProblemGone };

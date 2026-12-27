@@ -261,8 +261,11 @@ public sealed partial class MsfpEngine
     /// one: OMLP listing 4.4), fetches it under the answer's ticket,
     /// checks it (<see cref="CatalogRules.TryCheckImage(ReadOnlySpan{byte}, out string, out string)"/>)
     /// and re-encodes it, so that only its pixels reach this server's people.
-    /// The host keeps it, marked as the owner's, with the title, and asks
-    /// again only when the title changes. One image at a time per peer.
+    /// The host keeps it, marked as the owner's, with the title and the
+    /// ImageRevision the title had before this call; it drops it and asks
+    /// again when the title's ImageRevision is another, appears or
+    /// disappears, and without one when the title changes (OMLP listing 4.4).
+    /// One image at a time per peer.
     /// </summary>
     /// <param name="peer">The peer's ID.</param>
     /// <param name="key">The title's key.</param>

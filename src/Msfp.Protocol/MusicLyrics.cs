@@ -213,7 +213,7 @@ public static partial class Music
                 start = s;
             }
 
-            lines.Add(new LyricsLine(start, CleanText(JsonMembers.AsString(lo["value"])!, MaxLyricsLine)));
+            lines.Add(new LyricsLine(start, CleanName(JsonMembers.AsString(lo["value"])!, MaxLyricsLine)));
         }
 
         return lines.Count > 0 ? new LyricsSet(lang, kind, lines) : null;

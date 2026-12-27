@@ -299,12 +299,13 @@ public partial class PlaybackVectorTests
         var media = TestVectors.Load(Media);
         var carrier = TestVectors.Load(Carrier);
         int N(JsonObject v, string s) => v[s]?.AsArray().Count ?? 0;
-        Assert.Equal(98 + 20 + 125 + 31 + 23 + 36,
+        Assert.Equal(105 + 20 + 125 + 31 + 23 + 36,
             N(media, "requests") + N(media, "replaces") + N(media, "deliveries") + N(media, "baseline") + N(media, "queueEntries") + N(media, "downloads"));
         Assert.Equal(64, N(media, "reports"));
         Assert.Equal(83, N(media, "answers"));
-        Assert.Equal(19, N(media, "restarts"));
-        Assert.Equal(35, N(media, "refusals"));
+        Assert.Equal(22, N(media, "restarts"));
+        Assert.Equal(22, N(media, "repeats"));
+        Assert.Equal(38, N(media, "refusals"));
         Assert.Equal(0, N(media, "scans") + N(media, "limits"));
         Assert.Equal((10, 1, 19, 8, 22), (N(carrier, "requests"), N(carrier, "deliveries"), N(carrier, "scans"), N(carrier, "answers"), N(carrier, "limits")));
         Assert.Equal(0, N(carrier, "replaces") + N(carrier, "baseline") + N(carrier, "queueEntries") + N(carrier, "downloads") +
@@ -447,6 +448,46 @@ public partial class PlaybackVectorTests
         }
 
         TestVectors.NoFailures(failures, cases.Count, "restarts");
+    }
+
+    // A play whose requestId the owning server may remember: the same answer,
+    // a new playback, or a refusal.
+    [Fact]
+    public void Repeats()
+    {
+        var now = DateTimeOffset.FromUnixTimeSeconds(Context(Media)["now"]!.GetValue<long>());
+        var cases = TestVectors.Cases(Media, "repeats");
+        var failures = new List<string>();
+        foreach (var c in cases)
+        {
+            var was = c["remembered"]!.AsObject();
+            var before = Encoding.UTF8.GetBytes(was.Str("request"));
+            var body = Encoding.UTF8.GetBytes(c.Str("text"));
+            var first = Playback.ReadPlay(before, Playable);
+            var r = Playback.ReadPlay(body, Playable);
+            var kept = new RememberedPlay(Playback.PlayDigest(before),
+                was["ended"]?.GetValue<bool>() == true ? now.AddSeconds(-(was["endedSeconds"]?.GetValue<long>() ?? 0)) : null);
+            var (output, status, problem) = ("new playback", 200, "");
+            if (r.RequestId.Length > 0 && r.RequestId == first.RequestId && was["otherCaller"]?.GetValue<bool>() != true && !kept.Forgotten(now))
+            {
+                (output, status, problem) = kept.Again(Playback.PlayDigest(body)) is { } no ? ("", no.Status, no.Problem) : ("same answer", 200, "");
+            }
+
+            if (status != c["status"]!.GetValue<int>() || problem != c.Str("type") || (c.Valid() && output != c.Str("output")))
+            {
+                failures.Add($"{c.Str("name")}: {status} {problem}, {output}");
+            }
+        }
+
+        TestVectors.NoFailures(failures, cases.Count, "repeats");
+
+        // A capability list (another carrier's): its known members count, at
+        // every level, unknown ones don't.
+        static string Listed(string more) =>
+            Playback.PlayDigest(Encoding.UTF8.GetBytes("{\"title\":\"x\",\"capabilities\":{\"video\":[{\"codec\":\"h264\"" + more + "}]}}"));
+        Assert.Equal(Listed(""), Listed(",\"later\":1"));
+        Assert.NotEqual(Listed(""), Listed(",\"maxWidth\":1920"));
+        Assert.Equal("", Playback.PlayDigest("[]"u8));
     }
 
     [Fact]

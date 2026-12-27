@@ -172,6 +172,7 @@ public class VideoTests
         .String("name", t.Description?.Name)
         .Integer("year", t.Description is { Year: > 0 } d ? d.Year : null)
         .Bool("image", t.Description is { Image: true } ? true : null)
+        .String("imageRevision", t.Description is { ImageRevision.Length: > 0 } dr ? dr.ImageRevision : null)
         .Object("place", t.Place is { } pl ? o => o.Integer("season", pl.Season).Integer("episode", pl.Episode) : null)
         .Strings("with", t.With.Count > 0 ? t.With : null)
         .Object("ids", t.Ids.Count > 0 ? i => { foreach (var (k, v) in t.Ids) { i.String(k, v); } } : null)

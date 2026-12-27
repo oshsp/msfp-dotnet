@@ -326,7 +326,7 @@ public sealed class MediaLanguageTests
         var visible = offer["visible"]!.AsArray().Select(e => e!.GetValue<string>()).ToList();
         var titles = offer["titles"]!.AsArray().Select(e => e!.AsObject()).ToList();
         var cases = TestVectors.Cases("media/v0/listing.json", "titleRequests");
-        Assert.Equal(50, cases.Count);
+        Assert.Equal(57, cases.Count);
         Assert.NotEmpty(titles);
         var failures = new List<string>();
         foreach (var c in cases)
@@ -353,14 +353,18 @@ public sealed class MediaLanguageTests
                     continue;
                 }
 
-                var lib = "";
-                foreach (var l in t["libraries"]!.AsArray().Select(e => e!.GetValue<string>()))
+                List<string> Held(JsonObject o) => o["libraries"]!.AsArray().Select(e => e!.GetValue<string>())
+                    .Where(l => visible.Contains(l) && (r.Libraries is null || r.Libraries.Contains(l))).ToList();
+                var held = Held(t);
+                if (k.Kind == "extra")
                 {
-                    if (visible.Contains(l) && (r.Libraries is null || r.Libraries.Contains(l)) && (lib.Length == 0 || string.CompareOrdinal(l, lib) < 0))
-                    {
-                        lib = l;
-                    }
+                    // In a library that holds its title too.
+                    Assert.True(VideoKey.TryParse(key, out var vk));
+                    var parent = titles.Find(o => o.Str("key") == vk.Parent.ToString());
+                    held = parent is null ? [] : [.. held.Intersect(Held(parent))];
                 }
+
+                var lib = held.Order(StringComparer.Ordinal).FirstOrDefault() ?? "";
 
                 var facts = new FilterFacts
                 {

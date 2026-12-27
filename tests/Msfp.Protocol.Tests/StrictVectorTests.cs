@@ -12,6 +12,29 @@ namespace Msfp.Protocol.Tests;
 /// </summary>
 public class StrictVectorTests
 {
+    // The cleanings of names: OMLP's (base.json) and MSFP's, of servers and
+    // groups (strict.json), 80 code points when a case says no length.
+    [Theory]
+    [InlineData("media/v0/base.json", 31)]
+    [InlineData("msfp/v0/strict.json", 18)]
+    public void NameVectors(string file, int count)
+    {
+        var cases = TestVectors.Cases(file, "names");
+        Assert.Equal(count, cases.Count);
+        Func<string, int, string> clean = file.StartsWith("media/", StringComparison.Ordinal) ? Music.CleanName : Music.CleanText;
+        var failures = new List<string>();
+        foreach (var c in cases)
+        {
+            var got = clean(c.Str("text"), c["length"]?.GetValue<int>() ?? 80);
+            if (got != c.Str("output"))
+            {
+                failures.Add($"{c.Str("name")}: {JsonValue.Create(got).ToJsonString()}, want {c["output"]!.ToJsonString()}");
+            }
+        }
+
+        TestVectors.NoFailures(failures, cases.Count, file + " names");
+    }
+
     [Fact]
     public void OpenTokenVectors()
     {

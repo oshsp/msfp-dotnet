@@ -26,6 +26,29 @@ internal sealed class ResponseHeaders(HttpResponseMessage res) : IHeaderReader
         GetValues("Content-Encoding").Any(c => !c.Trim().Equals("identity", StringComparison.OrdinalIgnoreCase));
 }
 
+/// <summary>A request's body, which says whether it began to leave: whether there was a connection to send it on.</summary>
+internal sealed class SentContent(byte[] body) : HttpContent
+{
+    private volatile bool _sent;
+
+    public bool Sent => _sent;
+
+    protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context) =>
+        SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+    protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context, CancellationToken cancellationToken)
+    {
+        _sent = true;
+        return stream.WriteAsync(body, cancellationToken).AsTask();
+    }
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = body.Length;
+        return true;
+    }
+}
+
 public sealed partial class MsfpEngine
 {
     /// <summary>The most read of an answer (MSFP core section 3).</summary>
@@ -204,7 +227,8 @@ public sealed partial class MsfpEngine
         using var req = new HttpRequestMessage(HttpMethod.Post, uri);
         req.Version = System.Net.HttpVersion.Version11;
         req.VersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
-        req.Content = new ByteArrayContent(body);
+        var content = new SentContent(body);
+        req.Content = content;
         req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         var signed = Signing.SignRequest("POST", Address.Host(p.Address), target, body, key, Now(), _random);
         signed.Apply((n, v) => req.Headers.TryAddWithoutValidation(n, v));
@@ -236,11 +260,14 @@ public sealed partial class MsfpEngine
         {
             // It couldn't connect, as a hello answer's callsFailed says (MSFP
             // core section 7.5).
-            throw new MsfpException(MsfpError.Unreachable, "couldn't connect", e) { NoConnection = true };
+            throw new MsfpException(MsfpError.Unreachable, "couldn't connect", e) { NoConnection = true, NotSent = !content.Sent };
         }
         catch (OperationCanceledException e) when (!ct.IsCancellationRequested)
         {
-            throw Closed(e) ?? new MsfpException(MsfpError.Unreachable, "timed out", e) { NoConnection = true, Failure = ReadFailure.Timeout };
+            throw Closed(e) ?? new MsfpException(MsfpError.Unreachable, "timed out", e)
+            {
+                NoConnection = true, NotSent = !content.Sent, Failure = ReadFailure.Timeout,
+            };
         }
 
         using (res)

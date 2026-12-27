@@ -38,7 +38,16 @@ public class CatalogTests
                 failures.Add($"{c.Str("name")}: CheckPage = {reason ?? "valid"}; want valid {c.Valid()} ({c.Str("reason")})");
             }
 
-            var caller = p.Bytes > answerBound ? "fail" : CatalogRules.AskOn(p.After, p.Next) ? "ask on" : "stop";
+            string caller;
+            try
+            {
+                caller = p.Bytes > answerBound ? "fail" : CatalogRules.AskOn(p.After, p.Next) ? "ask on" : "stop";
+            }
+            catch (ProtocolException)
+            {
+                caller = "fail";
+            }
+
             if (caller != c.Str("caller"))
             {
                 failures.Add($"{c.Str("name")}: the caller would {caller}; want {c.Str("caller")}");
@@ -179,6 +188,21 @@ public class CatalogTests
         var d = CatalogRules.ReadDescription(Encoding.UTF8.GetBytes(json), DescriptionBounds.Local);
         Assert.Equal(ok ? new LocalDescription(name, year, image) : null, d);
         Assert.Equal(d, CatalogRules.ReadDescription(JsonNode.Parse(json), DescriptionBounds.Local));
+    }
+
+    [Fact]
+    public void DescriptionImageRevision()
+    {
+        static string? Of(string members) =>
+            CatalogRules.ReadDescription(Encoding.UTF8.GetBytes("{\"name\":\"x\"," + members + "}"), DescriptionBounds.Local)?.ImageRevision;
+        Assert.Equal("r_1", Of("""
+            "image":true,"imageRevision":"r_1"
+            """));
+        foreach (var bad in new[] { "\"imageRevision\":\"r1\"", "\"image\":false,\"imageRevision\":\"r1\"", "\"image\":true,\"imageRevision\":\"\"",
+            "\"image\":true,\"imageRevision\":\"r 1\"", "\"image\":true,\"imageRevision\":1" })
+        {
+            Assert.Equal("", Of(bad));
+        }
     }
 
     [Fact]

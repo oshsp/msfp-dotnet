@@ -219,6 +219,9 @@ public sealed class MsfpException : Exception
     /// <summary>For <see cref="MsfpError.Unreachable"/>: the call couldn't connect at all (no route, refused, timed out, a name that doesn't resolve, TLS failing).</summary>
     internal bool NoConnection { get; init; }
 
+    /// <summary>With <see cref="NoConnection"/>: the request never left, no connection to send it on. Any other may have been heard, its answer lost.</summary>
+    internal bool NotSent { get; init; }
+
     /// <summary>For <see cref="MsfpError.Unreachable"/>: an unsigned refusal, the peer doesn't hear the key the call was signed with; its status.</summary>
     internal int NotHeard { get; init; }
 

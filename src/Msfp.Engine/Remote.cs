@@ -353,6 +353,8 @@ public sealed partial class MsfpEngine
     /// <summary>
     /// Starts a playback of a peer's title for one of this server's viewer
     /// sessions, or a download, or a scan (<see cref="PlayRequest.Purpose"/>).
+    /// A play whose answer is lost is sent once more, and never starts two
+    /// playbacks.
     /// The host has decided the viewer may; the engine refuses before calling
     /// when the peer can't be used, or its last limits say no stream (no
     /// downloads, no scans). StreamLimitReached, ServerBusy (no answer, none
@@ -503,11 +505,12 @@ public sealed partial class MsfpEngine
             .String("audioTrack", Playback.TryTrackId(request.AudioTrack, 'a', out _) ? request.AudioTrack : null)
             .String("versionId", Playback.Id(request.VersionId) ? request.VersionId : null)
             .String("replaces", old?.TheirId)
-            .Node("queue", queue));
+            .Node("queue", queue)
+            .String("requestId", Base64UrlText.Encode(RandomBytes(16))));
         Reply r;
         try
         {
-            r = await CallAsync(p, CallPlay, body, ct).ConfigureAwait(false);
+            r = await CallPlayOnceAsync(p, body, ct).ConfigureAwait(false);
         }
         catch (MsfpException e) when (e.Code == MsfpError.Unreachable)
         {
@@ -529,6 +532,10 @@ public sealed partial class MsfpEngine
                 throw new MsfpException(MsfpError.ServerBusy);
             case 429:
                 throw new MsfpException(MsfpError.BackingOff);
+            case 410 when r.Problem == ProblemType.Stopped:
+                // Started by a request whose answer was lost, and over since: a
+                // new play, under a new requestId, starts another.
+                throw new MsfpException(MsfpError.ServerBusy, "over before its answer came");
             case 404 when r.Problem == ProblemType.NotSupported:
                 throw new MsfpException(MsfpError.NotSupported);
             case 404 when r.Problem == ProblemType.Gone:
@@ -622,6 +629,26 @@ public sealed partial class MsfpEngine
         }
 
         return rm.View;
+    }
+
+    // Calls play on a peer, with the requestId of its body (OMLP playing 2.3,
+    // MSFP core 8.3). When the request may have been heard but no answer came
+    // that counts (none, or none signed), it is sent once more, the same,
+    // signed anew: the peer then gives the answer lost, and starts no second
+    // playback. A 404 not signed is a key it doesn't hear, and CallAsync has
+    // asked again.
+    private async Task<Reply> CallPlayOnceAsync(PeerRecord p, byte[] body, CancellationToken ct)
+    {
+        try
+        {
+            return await CallAsync(p, CallPlay, body, ct).ConfigureAwait(false);
+        }
+        catch (MsfpException e) when (e is { Code: MsfpError.Unreachable, NotSent: false } && e.NotHeard != 404 && !ct.IsCancellationRequested)
+        {
+            _log.LogInformation(e, "msfp: a play got no answer; it is sent again: {Peer}", p.Id);
+        }
+
+        return await CallAsync(p, CallPlay, body, ct).ConfigureAwait(false);
     }
 
     // Checks and cleans a peer's play answer (OMLP playing 2.3, OMLP

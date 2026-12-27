@@ -437,14 +437,21 @@ public sealed partial class MsfpEngine
                 var log = (IOwnLogTx)tx;
                 var was = await log.OwnSnapshotAsync().ConfigureAwait(false);
                 var seq = await log.OwnSeqAsync().ConfigureAwait(false) + 1;
-                var changes = new List<OwnChange>();
+                var changed = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var (key, t) in now)
                 {
                     if (!was.TryGetValue(key, out var old) || !SameTitle(old, t))
                     {
-                        changes.Add(new OwnChange(seq, key, t, at));
+                        changed.Add(key);
                     }
                 }
+
+                // The extras of a title that changed are looked at again: which
+                // are sent, and in which library, depends on its libraries too
+                // (OMLP listing 3.5).
+                changed.UnionWith(now.Keys.Where(k => VideoKey.TryParse(k, out var vk) && vk.Parent is { } parent &&
+                    changed.Contains(parent.ToString())).ToList());
+                var changes = changed.Select(k => new OwnChange(seq, k, now[k], at)).ToList();
 
                 foreach (var key in was.Keys)
                 {
@@ -470,6 +477,11 @@ public sealed partial class MsfpEngine
             _ownLock.Release();
         }
     }
+
+    // A library's name, a peer's or this server's own, cleaned as OMLP base
+    // 2.1 says, cut to 80 code points (listing 2.2); "?" when nothing is left
+    // of it.
+    private static string CleanLibrary(string? name) => Music.CleanName(name ?? "", MaxLibraryName) is { Length: > 0 } n ? n : "?";
 
     // Whether two titles would be sent alike.
     private static bool SameTitle(Title a, Title b) => TitleJson.Marshal(a).AsSpan().SequenceEqual(TitleJson.Marshal(b));
@@ -508,7 +520,7 @@ public sealed partial class MsfpEngine
         return Answer.Ok(JsonOut.Object(o => o.String("name", Name())
             // A library carries no kind (OMLP listing 2): its titles' keys
             // say what it holds.
-            .Objects("libraries", offered, (w, l) => w.String("id", ids[l.Id]).String("name", Music.CleanText(l.Name ?? "", MaxLibraryName)))
+            .Objects("libraries", offered, (w, l) => w.String("id", ids[l.Id]).String("name", CleanLibrary(l.Name)))
             .Object("limits", playback ? w => WriteLimits(w, Generous(p), music) : null)));
     }
 
@@ -668,12 +680,13 @@ public sealed partial class MsfpEngine
 
     // Writes the host's titles for one titles answer to a peer: the host
     // libraries asked (offered to it), those of them whose local titles it
-    // is shared, their public IDs, and the extras' titles looked at, by key,
-    // with the library each was sent in ("" for not sent).
+    // is shared, their public IDs, and the titles looked at, by key, with
+    // the host libraries each was sent in: every one asked that holds it;
+    // none for one not sent.
     private sealed class TitleSender(MsfpEngine e, PeerRecord p, List<string> libs, List<string> local,
         Dictionary<string, string> pub, CancellationToken ct)
     {
-        private readonly Dictionary<string, string> _parents = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<string>> _held = new(StringComparer.Ordinal);
         private readonly Dictionary<string, MusicTitle?> _albums = new(StringComparer.Ordinal);
 
         // The request's filters (OMLP listing 3.6).
@@ -917,10 +930,11 @@ public sealed partial class MsfpEngine
         // isn't canonical or isn't of its kind (with a warning: the host's
         // bug), of a content part off with the peer, in none of the libraries
         // asked, local while its libraries share no local titles with the
-        // peer (MSFP catalog section 5), an extra whose title isn't sent in the
-        // same library (OMLP listing 3.5), or left with nothing a receiver
-        // would keep. Its library is the one asked whose public ID comes first
-        // in byte order (OMLP listing 3).
+        // peer (MSFP catalog section 5), an extra whose title isn't sent, or that
+        // no library asked holds together with its title (OMLP listing 3.5),
+        // or left with nothing a receiver would keep. Its library is the one
+        // asked whose public ID comes first in byte order (OMLP listing 3),
+        // for an extra among those that hold its title too.
         public async Task<byte[]?> TitleAsync(Title t)
         {
             if (!TitleKey.TryParse(t.Key, out var k) || k.Kind != t.Kind)
@@ -935,21 +949,16 @@ public sealed partial class MsfpEngine
             }
 
             var asked = LocalKey(t.Key) ? libs.Where(local.Contains).ToList() : libs;
-            var library = "";
-            foreach (var l in t.Libraries ?? [])
+            var held = (t.Libraries ?? []).Where(l => asked.Contains(l) && pub.ContainsKey(l)).Distinct(StringComparer.Ordinal).ToList();
+            if (held.Count > 0 && VideoKey.TryParse(t.Key, out var vk) && vk.Parent is { } parent)
             {
-                if (asked.Contains(l) && pub.TryGetValue(l, out var id) && (library.Length == 0 || string.CompareOrdinal(id, library) < 0))
-                {
-                    library = id;
-                }
+                var with = await HeldInAsync(parent.ToString()).ConfigureAwait(false);
+                held.RemoveAll(l => !with.Contains(l));
             }
 
-            var raw = library.Length == 0 ? null : await OutAsync(t, k, library).ConfigureAwait(false);
-            if (k.Kind != "extra")
-            {
-                _parents[t.Key] = raw is null ? "" : library;
-            }
-
+            var raw = held.Count == 0 ? null
+                : await OutAsync(t, k, held.Select(l => pub[l]).Order(StringComparer.Ordinal).First()).ConfigureAwait(false);
+            _held[t.Key] = raw is null ? [] : held;
             return raw;
         }
 
@@ -958,12 +967,7 @@ public sealed partial class MsfpEngine
             byte[]? raw = null;
             switch (t)
             {
-                case VideoTitle v when k.Part == Versions.PartVideo && VideoKey.TryParse(t.Key, out var vk):
-                    if (vk.Parent is { } parent && await ParentLibraryAsync(parent.ToString()).ConfigureAwait(false) != library)
-                    {
-                        return null;
-                    }
-
+                case VideoTitle v when k.Part == Versions.PartVideo:
                     raw = e.VideoOut(p.Id, v, library);
                     break;
                 case MusicTitle m when k.Part == Versions.PartMusic:
@@ -979,24 +983,17 @@ public sealed partial class MsfpEngine
             return raw;
         }
 
-        // The library an extra's title is sent in to the peer, "" when it
-        // isn't sent: noted when the title came before in this answer, else
-        // looked up in the host's catalog.
-        private async Task<string> ParentLibraryAsync(string key)
+        // The host libraries, of those asked, a title is sent to the peer in,
+        // none when it isn't sent: noted when the title came before in this
+        // answer, else looked up in the host's catalog.
+        public async Task<List<string>> HeldInAsync(string key)
         {
-            if (_parents.TryGetValue(key, out var l))
+            if (!_held.ContainsKey(key) && await e.HostTitleAsync(key, libs, ct).ConfigureAwait(false) is { } t)
             {
-                return l;
+                await TitleAsync(t).ConfigureAwait(false);
             }
 
-            if (await e.HostTitleAsync(key, libs, ct).ConfigureAwait(false) is not { } t)
-            {
-                _parents[key] = "";
-                return "";
-            }
-
-            await TitleAsync(t).ConfigureAwait(false);
-            return _parents.GetValueOrDefault(key, "");
+            return _held.TryGetValue(key, out var held) ? held : _held[key] = [];
         }
 
         // The keys of the extras the host lists under a film, a series or a
@@ -1081,7 +1078,7 @@ public sealed partial class MsfpEngine
             // An extra carries no name (OMLP video 3.9).
             .String("name", string.IsNullOrEmpty(t.Name) || (VideoKey.TryParse(t.Key, out var vk) && vk.Kind == "extra") ? null : t.Name)
             .Integer("year", t.Year != 0 ? t.Year : null)
-            .Bool("image", t.Image ? true : null));
+            .Bool("image", t.Image ? true : null).String("imageRevision", string.IsNullOrEmpty(t.ImageRevision) ? null : t.ImageRevision));
         if (Video.ReadTitle(input) is not { } v)
         {
             return null;
@@ -1090,6 +1087,7 @@ public sealed partial class MsfpEngine
         var name = v.Description?.Name ?? "";
         var year = v.Description?.Year ?? 0;
         var image = v.Description?.Image ?? false;
+        var revision = v.Description?.ImageRevision ?? "";
         var with = v.With.Order(StringComparer.Ordinal).ToList();
         // A title carries no kind: its key names it (OMLP video 3).
         return JsonOut.Object(o => o.String("key", v.Key).String("library", library)
@@ -1107,7 +1105,7 @@ public sealed partial class MsfpEngine
             .String("extraType", v.ExtraType.Length > 0 ? v.ExtraType : null)
             .String("name", name.Length > 0 ? name : null)
             .Integer("year", year != 0 ? year : null)
-            .Bool("image", image ? true : null));
+            .Bool("image", image ? true : null).String("imageRevision", revision.Length > 0 ? revision : null));
     }
 
     // One of the host's copies as it leaves toward a peer: its ID the version
@@ -1148,7 +1146,7 @@ public sealed partial class MsfpEngine
             Genres = Same(t.Genres, album?.Genres) ? [] : t.Genres ?? [],
             Album = t.Album ?? "", Disc = t.Disc, Number = t.Number,
             Copies = (t.Copies ?? []).Select(c => SendMusicCopy(peer, c)).ToList(),
-            Image = t.Image ? true : null,
+            Image = t.Image ? true : null, ImageRevision = t.ImageRevision ?? "",
             Ids = new SortedDictionary<string, string>(t.Ids ?? [], StringComparer.Ordinal),
         };
         return Music.ReadTitle(w.ToJson()) is { } m ? (m with { Library = library }).ToJson() : null;

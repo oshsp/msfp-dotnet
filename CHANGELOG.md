@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased: OMLP's rules of 2026-12-26
+
+Names as in msfp-go's Unreleased.
+
+### Added
+- A play carries a `requestId` (OMLP playing 2.3). A server remembers
+  each one while its playback lives and for an hour after: the same
+  request again gets the same answer, with nothing started, counted or
+  replaced twice; `410` `playback-stopped` once it ended; `400` for
+  another request. `MsfpEngine.PlayAsync` sends one of 128 random bits, and
+  sends the same request once more when its answer is lost.
+  `PlayRequest.RequestId`, `Playback.PlayDigest`, `RememberedPlay`.
+- `VideoTitle.ImageRevision`, `MusicTitle.ImageRevision` and
+  `MusicCopy.LyricsRevision`: a value of the owner's that changes with a
+  local title's image or a copy's lyrics (OMLP listing 4.3, music 3.3). A
+  host keeping an image or lyrics fetches them again when it does.
+- `Music.CleanName`: OMLP's cleaning of names (base 2.1), which keeps the
+  joiners U+200C and U+200D and the flags made of tag characters.
+
+### Changed
+- Library names, local titles, music's names and genres, chapters and
+  lyrics are cleaned with `Music.CleanName`. The names of servers and
+  groups stay strict (`Music.CleanText`, MSFP core 9.1).
+- An extra is sent whenever a library asked for holds both it and its
+  title (OMLP listing 3.5), in the first such library; it was sent only
+  when it shared the one its title was sent in. Without a host's
+  `IChangeLog`, a change of a title changes its extras too; a host's
+  `IChangeLog` says so itself.
+- `CatalogRules.AskOn` throws for a `next` that doesn't go on; only null
+  is an absent one.
+- `Playback.Restart` refuses an answer of another copy.
+
+### Fixed
+- A titles answer whose `next` is empty or doesn't go on fails the
+  reading (OMLP listing 3.1); it passed for the last page, and a list cut
+  short was kept as whole.
+- A reading of changes that fails halfway changes nothing: the pages
+  read before the failure were kept.
+- A peer that hangs up while its play starts no longer keeps the stream
+  it was admitted for, nor leaves a playback live that nobody was told of.
+
 ## v0.14.0-preview (2026-12-26): OMLP, formerly MSFP Media
 
 Names as in msfp-go v0.16.0.

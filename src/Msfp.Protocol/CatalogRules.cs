@@ -30,20 +30,26 @@ public static class CatalogRules
     public const int PageReserve = 1024;
 
     /// <summary>
-    /// The caller's stop rule (OMLP listing 3.1): it asks for the next
-    /// page, with <paramref name="next"/> as after, only when next is set (an
-    /// absent one is null or "") and greater than its <paramref name="after"/>
-    /// in byte order. A short page with a next is no end.
+    /// The caller's stop rule (OMLP listing 3.1), for a page asked with
+    /// <paramref name="after"/> whose answer's next is
+    /// <paramref name="next"/>, null when absent. Only an absent next ends a
+    /// reading; the caller asks for the next page with a next greater than
+    /// its after in byte order, however short the page was. Any other (empty,
+    /// or not greater) fails the reading, which changes nothing of what the
+    /// caller kept.
     /// </summary>
+    /// <returns>Whether to ask for another page.</returns>
+    /// <exception cref="ProtocolException">next isn't greater than after.</exception>
     public static bool AskOn(string? after, string? next) =>
-        !string.IsNullOrEmpty(next) && ByteOrder(next, after ?? "") > 0;
+        next is not null &&
+        (ByteOrder(next, after ?? "") > 0 ? true : throw new ProtocolException(ProtocolError.Json, "next isn't greater than after"));
 
     /// <summary>
     /// Whether an owning server may send <paramref name="p"/> (OMLP
     /// listing 3.1): at most <see cref="MaxPageTitles"/> keys and
     /// <see cref="MaxPageBytes"/>; in a whole-list answer, no gone, keys after
     /// after, and next the page's last key exactly when titles remain. In a
-    /// changes answer, next is the owning server's call. A caller accepts any
+    /// changes answer, next is the owning server's call, greater than after. A caller accepts any
     /// answer within the core's bound, whatever this says: it is for owning
     /// servers and their tests.
     /// </summary>
@@ -74,7 +80,7 @@ public static class CatalogRules
 
         if (p.Changes)
         {
-            return null;
+            return hasNext && ByteOrder(p.Next!, p.After) <= 0 ? "next isn't greater than after" : null;
         }
 
         if (p.Titles > 0 && ByteOrder(p.LastKey, p.After) <= 0)
@@ -118,9 +124,10 @@ public static class CatalogRules
     /// <summary>
     /// Reads a local title's description from the title's JSON object, within
     /// <paramref name="bounds"/> (OMLP listing 4.3): name cleaned as
-    /// <see cref="Music.CleanText"/> does, a name that isn't a string counting
-    /// as absent; a year that isn't an integer in range, and an image that
-    /// isn't a boolean, absent. An owning server cleans its names the same
+    /// <see cref="Music.CleanName"/> does, a name that isn't a string counting
+    /// as absent; a year that isn't an integer in range, an image that isn't
+    /// a boolean, and an imageRevision that isn't of an ID's form or comes
+    /// without image true, absent. An owning server cleans its names the same
     /// way before sending them, and sends no file name.
     /// </summary>
     /// <returns>The description; null when the title is skipped: not an object, or, where the bounds require a name, none or one empty once cleaned.</returns>
@@ -132,7 +139,7 @@ public static class CatalogRules
             return null;
         }
 
-        var name = JsonMembers.AsString(o["name"]) is { } raw ? Music.CleanText(raw, bounds.MaxName) : "";
+        var name = JsonMembers.AsString(o["name"]) is { } raw ? Music.CleanName(raw, bounds.MaxName) : "";
         if (bounds.NameRequired && name.Length == 0)
         {
             return null;
@@ -140,7 +147,8 @@ public static class CatalogRules
 
         var year = (int)Math.Max(Music.IntegerIn(o["year"], Math.Max(bounds.MinYear, 1), bounds.MaxYear), 0);
         var image = o["image"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
-        return new LocalDescription(name, year, image);
+        var revision = image && JsonMembers.AsString(o["imageRevision"]) is { } r && Playback.Id(r) ? r : "";
+        return new LocalDescription(name, year, image, revision);
     }
 
     /// <summary>Reads a local title's description from its JSON bytes, as <see cref="ReadDescription(JsonNode?, DescriptionBounds)"/>; null too when they aren't I-JSON.</summary>
@@ -519,7 +527,8 @@ public sealed record DescriptionBounds(bool NameRequired, int MaxName, int MinYe
 /// <param name="Name">Cleaned text, never markup; "" when absent.</param>
 /// <param name="Year">0 when absent.</param>
 /// <param name="Image">The image call gives one.</param>
-public sealed record LocalDescription(string Name, int Year, bool Image);
+/// <param name="ImageRevision">Changes whenever the image does; "" when absent, or without an image.</param>
+public sealed record LocalDescription(string Name, int Year, bool Image, string ImageRevision = "");
 
 /// <summary>
 /// A titles request (OMLP listing 3), as a source reads it

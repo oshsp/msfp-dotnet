@@ -526,7 +526,7 @@ public static partial class Shaper
                 continue;
             }
 
-            var name = Music.CleanText(ch.Tags.Get("title"), Copies.MaxChapterName);
+            var name = Music.CleanName(ch.Tags.Get("title"), Copies.MaxChapterName);
             out_.Add(new CopyChapter(start, name.Length > 0 && !LooksLikeLocation(name) ? name : null));
         }
 

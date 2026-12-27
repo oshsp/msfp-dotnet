@@ -383,7 +383,8 @@ public interface ICatalog
     /// after, in ascending byte order, at most limit, each once. A change of
     /// anything a title carries, its copies included (a copy added, gone, or
     /// its ETag changed), is a change of the title: an
-    /// <see cref="IChangeLog"/> lists it again.
+    /// <see cref="IChangeLog"/> lists it again. An extra is sent only in a
+    /// library that holds its film, series or season too (OMLP listing 3.5).
     /// </summary>
     /// <param name="libraries">The host's library IDs.</param>
     /// <param name="after">The key after which to list.</param>
@@ -426,6 +427,8 @@ public interface IChangeLog
     /// What changed in these libraries after since; throws an
     /// <see cref="MsfpException"/> with <see cref="MsfpError.TooOld"/> when the
     /// log no longer goes back that far (the engine then sends the whole list).
+    /// A film, a series or a season whose libraries change changes its extras
+    /// too: which are sent, and in which library, depends on both.
     /// </summary>
     /// <param name="libraries">The host's library IDs.</param>
     /// <param name="since">The change number after which to list.</param>

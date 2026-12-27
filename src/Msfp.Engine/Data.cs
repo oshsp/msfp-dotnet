@@ -164,6 +164,18 @@ public sealed record VideoTitle : Title
     public bool Image { get; set; }
 
     /// <summary>
+    /// Beside <see cref="Image"/>, a value of the owner's that changes
+    /// whenever the image does: 1 to 64 characters of A–Z a–z 0–9 _ -,
+    /// opaque, any other isn't sent (OMLP listing 4.3). It must not tell what
+    /// the image is (a digest of its bytes does). Without it, a viewer learns
+    /// of a new image only when something else of the title changes. Of a
+    /// peer's title: an image kept is fetched again when its ImageRevision
+    /// isn't the one it was fetched under.
+    /// </summary>
+    [JsonPropertyName("imageRevision"), OmitEmpty]
+    public string? ImageRevision { get; set; }
+
+    /// <summary>
     /// The title's first copy, the owning server's preferred (OMLP
     /// video 3.7); null for a title without one (a series, a season). A
     /// viewer's server may show its picture as the title's; which copy it
@@ -284,6 +296,14 @@ public sealed record MusicTitle : Title
     /// <summary>A local artist or album whose image the owner shares (the host's <see cref="IImages"/> gives it); ignored on any other title.</summary>
     [JsonPropertyName("image"), OmitEmpty]
     public bool Image { get; set; }
+
+    /// <summary>
+    /// As <see cref="VideoTitle.ImageRevision"/>. A copy's
+    /// <see cref="MusicCopy.LyricsRevision"/> is the same of its lyrics: it
+    /// changes whenever they do (OMLP music 3.3).
+    /// </summary>
+    [JsonPropertyName("imageRevision"), OmitEmpty]
+    public string? ImageRevision { get; set; }
 
     /// <summary>Other identifiers by scheme, on mb titles only (mbreleasegroup on albums, mbrecording on tracks).</summary>
     [JsonPropertyName("ids"), OmitEmpty]

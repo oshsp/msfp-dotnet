@@ -84,7 +84,7 @@ public static partial class Playback
     internal static readonly string[] PlayMembers =
     [
         "title", "purpose", "delivery", "mediaType", "transcode", "audioRenditions", "startPositionMs", "maxBitrateKbps",
-        "versionId", "audioTrack", "replaces", "capabilities",
+        "versionId", "audioTrack", "replaces", "requestId", "capabilities",
     ];
 
     /// <summary>
@@ -392,7 +392,7 @@ public sealed record PlayReader
     /// delivery remux only, and then required; a transcode object with
     /// delivery transcode only, its codecs and range tokens (copy among
     /// them), its numbers of their steps; numbers in range; replaces of a
-    /// playback ID's form; capabilities only when the carrier takes it, of
+    /// playback ID's form, and requestId of an ID's; capabilities only when the carrier takes it, of
     /// playing 2.8's forms, never with delivery, mediaType or transcode, and
     /// with purpose play only; purpose and a delivery of the list together
     /// as <see cref="Playback.PurposeAllows"/> says. Unknown members (the
@@ -444,6 +444,12 @@ public sealed record PlayReader
             throw Playback.BadPlay("replaces isn't a playback ID");
         }
 
+        var requestId = Playback.Text(o, "requestId");
+        if (requestId is not null && !Playback.Id(requestId))
+        {
+            throw Playback.BadPlay("requestId isn't of its form");
+        }
+
         Capabilities? capabilities = null;
         if (o.TryGetPropertyValue("capabilities", out var caps))
         {
@@ -484,6 +490,7 @@ public sealed record PlayReader
             AudioTrack = audioTrack ?? "",
             VersionId = versionId,
             Replaces = replaces ?? "",
+            RequestId = requestId ?? "",
             Capabilities = capabilities,
             EmptyTrack = emptyTrack,
         };
@@ -664,6 +671,13 @@ public sealed record PlayRequest
     public string Replaces { get; init; } = "";
 
     /// <summary>
+    /// The caller's own identifier of this request, of an ID's form, "" for
+    /// none, so that it can send it again when no answer came and get the
+    /// same playback (OMLP playing 2.3); a new one for each playback.
+    /// </summary>
+    public string RequestId { get; init; } = "";
+
+    /// <summary>
     /// The device's capability list (OMLP playing 2.8), read only by a
     /// carrier that takes it (<see cref="PlayReader.Capabilities"/>); null
     /// otherwise. MSFP refuses it, and the engine never sends one.
@@ -718,5 +732,6 @@ public sealed record PlayRequest
         .Integer("maxBitrateKbps", TranscodeTargets.NonZero(MaxBitrateKbps))
         .String("audioTrack", TranscodeTargets.NonEmpty(AudioTrack))
         .String("versionId", TranscodeTargets.NonEmpty(VersionId))
-        .String("replaces", TranscodeTargets.NonEmpty(Replaces)));
+        .String("replaces", TranscodeTargets.NonEmpty(Replaces))
+        .String("requestId", TranscodeTargets.NonEmpty(RequestId)));
 }

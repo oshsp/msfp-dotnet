@@ -101,6 +101,9 @@ internal sealed class LivePlayback
 
     public CountSlot Slot { get; init; } = null!;
 
+    /// <summary>Its request's, when it had a requestId.</summary>
+    public AskedPlay? Asked { get; init; }
+
     /// <summary>A download's, at downloadKbps; null for none.</summary>
     public Pacer? Pace { get; set; }
 
@@ -292,6 +295,13 @@ internal sealed class Plays
     public Dictionary<string, EndedPlay> Ended { get; } = new(StringComparer.Ordinal);
 
     public DateTimeOffset Expired { get; set; }
+
+    /// <summary>
+    /// The plays that came with a requestId, by peer and requestId: those
+    /// that started a playback, live or ended in the last hour, and those
+    /// being answered.
+    /// </summary>
+    public Dictionary<(string Peer, string RequestId), AskedPlay> Asked { get; } = [];
 
     public UseCounts CountsOf(string pool)
     {
@@ -497,8 +507,8 @@ public sealed partial class MsfpEngine
 
     // The copies of exactly that title the peer may play here, as the
     // catalog sends them to it (OMLP playing 2.2, step 3; OMLP
-    // video 3.7: in the host's order of preference), and the host's libraries holding it among those
-    // offered; none when the title isn't sent to the peer.
+    // video 3.7: in the host's order of preference), and the host's libraries it is sent in,
+    // among those offered; none when the title isn't sent to the peer.
     private async Task<(List<OfferedCopy> Copies, List<string> Libraries)> OfferedCopiesAsync(PeerRecord p, string key, CancellationToken ct)
     {
         var none = (new List<OfferedCopy>(), new List<string>());
@@ -513,7 +523,8 @@ public sealed partial class MsfpEngine
             return none;
         }
 
-        var raw = await (await SenderForAsync(p, libs, ct).ConfigureAwait(false)).TitleAsync(t).ConfigureAwait(false);
+        var sender = await SenderForAsync(p, libs, ct).ConfigureAwait(false);
+        var raw = await sender.TitleAsync(t).ConfigureAwait(false);
         if (raw is null)
         {
             return none;
@@ -551,8 +562,7 @@ public sealed partial class MsfpEngine
         }
 
         output.RemoveAll(c => c.Handle.Length == 0);
-        var held = (t.Libraries ?? []).Where(libs.Contains).Distinct(StringComparer.Ordinal).ToList();
-        return (output, held);
+        return (output, await sender.HeldInAsync(key).ConfigureAwait(false));
     }
 
     // A sender of titles to the peer, for these libraries.
@@ -669,6 +679,15 @@ public sealed partial class MsfpEngine
             @in = @in with { Transcode = tt with { BurnSubtitle = "" } };
         }
 
+        return await PlayOnceAsync(p.Id, @in.RequestId, req.Body, a => StartPlayAsync(req, p, @in, members, queue, video, audioOnly, a, ct), ct)
+            .ConfigureAwait(false);
+    }
+
+    // Starts a playback, from step 2 of OMLP playing 2.2. Asked is its
+    // request's, null without a requestId.
+    private async Task<Answer> StartPlayAsync(CallRequest req, PeerRecord p, Protocol.PlayRequest @in, JsonObject members,
+        IReadOnlyList<QueueAsk> queue, bool video, bool audioOnly, AskedPlay? asked, CancellationToken ct)
+    {
         // The playback it replaces, if it names a live one of this peer's:
         // the limits count both as one (OMLP playing 2.2, step 8; MSFP
         // playback section 6). Any other replaces is ignored.
@@ -847,6 +866,11 @@ public sealed partial class MsfpEngine
         {
             started = await _cfg.Playback.StartAsync(sr, ct).ConfigureAwait(false);
         }
+        catch (OperationCanceledException)
+        {
+            slot?.Release();
+            throw;
+        }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             slot?.Release();
@@ -877,11 +901,15 @@ public sealed partial class MsfpEngine
             }
         }
 
-        var (pb, ticket) = Register(p, @in, queue, libs, chosen, info, audio, served, started, slot, queueCopies, audioOnly);
+        var (pb, ticket) = Register(p, @in, queue, libs, chosen, info, audio, served, started, slot, queueCopies, audioOnly, asked);
         if (pb is null)
         {
             return Answer.Refuse(ProblemType.Internal);
         }
+
+        // Live: answered whole even if the peer hung up meanwhile, its answer
+        // being the one it gets when it asks again.
+        ct = CancellationToken.None;
 
         if (pb.Purpose == Playback.PurposeDownload)
         {
@@ -1045,7 +1073,7 @@ public sealed partial class MsfpEngine
     // It gives the ticket's text, for the answer only.
     private (LivePlayback? Playback, string Ticket) Register(PeerRecord p, Protocol.PlayRequest @in, IReadOnlyList<QueueAsk> queue,
         List<string> libs, OfferedCopy c, CopyInfo info, string audio, Served served, Started s, CountSlot slot,
-        Dictionary<int, OfferedCopy> queueCopies, bool audioOnly)
+        Dictionary<int, OfferedCopy> queueCopies, bool audioOnly, AskedPlay? asked)
     {
         var id = NewId("play_", 16);
         var ticket = Base64UrlText.Encode(RandomBytes(32));
@@ -1055,7 +1083,7 @@ public sealed partial class MsfpEngine
             Id = id, Peer = p.Id, PeerName = p.Name, Title = @in.Title, Queue = queue.Select(q => q.Title).ToList(), Libraries = libs,
             Offers = PeerRefOf(p).Libraries, Handle = s.Handle, Method = s.Method, Purpose = @in.Purpose, AudioOnly = audioOnly,
             Ticket = SHA256.HashData(Encoding.UTF8.GetBytes(ticket)), Started = now, Used = now, Idle = Playback.IdleLimit(_cfg.ProgressSeconds), Slot = slot,
-            Facts = new ServedFacts(c.Copy, audio, served),
+            Facts = new ServedFacts(c.Copy, audio, served), Asked = asked,
         };
         pb.Entries[0] = new EntryServed(s.Protocol, c.Copy.Size, c.Copy.ETag, c.Copy.MediaType);
         if (@in.Purpose == Playback.PurposeScan)
@@ -1113,6 +1141,10 @@ public sealed partial class MsfpEngine
         {
             _plays.ById[pb.Id] = pb;
             _plays.ByTicket[Convert.ToHexString(pb.Ticket)] = pb;
+            if (asked is not null)
+            {
+                asked.Playback = pb;
+            }
         }
 
         return (pb, ticket);
@@ -1195,6 +1227,7 @@ public sealed partial class MsfpEngine
             _plays.ById.Remove(pb.Id);
             _plays.ByTicket.Remove(Convert.ToHexString(pb.Ticket));
             _plays.Ended[pb.Id] = new EndedPlay(pb.Peer, why, Now(), pb.Purpose, pb.Title, pb.Queue, pb.Handle, pb.Started) { LastAt = pb.LastAt };
+            pb.Asked?.End(Now());
         }
 
         pb.Ended.Cancel();
@@ -1261,6 +1294,11 @@ public sealed partial class MsfpEngine
                         past.Add(new DownloadRecord { Id = id });
                     }
                 }
+            }
+
+            foreach (var (key, _) in _plays.Asked.Where(a => a.Value.Kept.Forgotten(now)).ToList())
+            {
+                _plays.Asked.Remove(key);
             }
         }
 

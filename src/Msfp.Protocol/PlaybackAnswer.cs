@@ -170,8 +170,8 @@ public static partial class Playback
     /// <paramref name="reading"/> (OMLP playing 2.7): only for a reading
     /// of delivery file, a new play of the same copy (its versionId),
     /// purpose and delivery, answered 200 (<paramref name="status"/>) with an
-    /// answer <see cref="ReadPlayAnswer"/> keeps, of the same etag, compared
-    /// byte for byte. The engine's RestartAsync follows these rules with its own
+    /// answer <see cref="ReadPlayAnswer"/> keeps, of that copy and of the same
+    /// etag, compared byte for byte. The engine's RestartAsync follows these rules with its own
     /// playbacks; this is for a host or another engine that keeps its
     /// readings itself (Go's wire.Restart, the vectors' restarts).
     /// </summary>
@@ -187,7 +187,8 @@ public static partial class Playback
             return fail;
         }
 
-        if (ReadPlayAnswer(answer, new PlayAsked { Purpose = P(reading.Purpose), Delivery = DeliveryFile }) is not { } a || a.Etag != reading.Etag)
+        if (ReadPlayAnswer(answer, new PlayAsked { Purpose = P(reading.Purpose), Delivery = DeliveryFile }) is not { } a ||
+            a.Etag != reading.Etag || a.VersionId != reading.VersionId)
         {
             return fail with { StopNew = true };
         }

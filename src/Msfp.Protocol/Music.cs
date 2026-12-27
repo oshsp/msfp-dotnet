@@ -173,6 +173,9 @@ public sealed record MusicTitle
     /// <summary>Whether the image call gives an image of it (local artists and albums); null when absent.</summary>
     public bool? Image { get; init; }
 
+    /// <summary>Beside an <see cref="Image"/> that is true, a value that changes whenever the image does (OMLP listing 4.3); "" when absent.</summary>
+    public string ImageRevision { get; init; } = "";
+
     /// <summary>Its other identifiers, by scheme (OMLP music 3.1): mb albums' mbreleasegroup, mb tracks' mbrecording.</summary>
     public IReadOnlyDictionary<string, string> Ids { get; init; } = new Dictionary<string, string>();
 
@@ -197,6 +200,7 @@ public sealed record MusicTitle
             .Integer("number", Number != 0 ? Number : null)
             .Objects("copies", Copies.Count > 0 ? Copies : null, (w, c) => c.Write(w))
             .Bool("image", Image)
+            .String("imageRevision", Music.Present(ImageRevision))
             .Object("ids", Ids.Count > 0 ? w => { foreach (var (k, v) in Ids) { w.String(k, v); } } : null);
     }
 }
@@ -245,6 +249,13 @@ public sealed record MusicCopy
     /// <summary>"plain" or "synced" when the lyrics call gives its lyrics; "" otherwise.</summary>
     public string Lyrics { get; init; } = "";
 
+    /// <summary>
+    /// Beside <see cref="Lyrics"/>, a value that changes whenever the copy's
+    /// lyrics do; "" when absent. They may live outside its file, whose etag
+    /// then stays (OMLP music 3.3).
+    /// </summary>
+    public string LyricsRevision { get; init; } = "";
+
     /// <summary>Writes the copy's members, in the spec's order.</summary>
     public void Write(JsonOut o)
     {
@@ -256,7 +267,8 @@ public sealed record MusicCopy
             .Integer("bitDepth", BitDepth != 0 ? BitDepth : null)
             .Integer("channels", Channels != 0 ? Channels : null)
             .Object("replayGain", ReplayGain is { } g ? g.Write : null)
-            .String("lyrics", Music.Present(Lyrics));
+            .String("lyrics", Music.Present(Lyrics))
+            .String("lyricsRevision", Music.Present(LyricsRevision));
     }
 }
 
@@ -361,38 +373,6 @@ public static partial class Music
     }
 
     /// <summary>
-    /// Cleans a peer's text as MSFP core section 9.1 cleans a server's name,
-    /// cut to <paramref name="max"/> code points: each run of white space one
-    /// space, other control and format characters removed, both ends
-    /// trimmed, cut, and trimmed again. Text, never markup: whoever shows it
-    /// escapes it.
-    /// </summary>
-    public static string CleanText(string s, int max)
-    {
-        ArgumentNullException.ThrowIfNull(s);
-        s = string.Join(' ', s.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        var b = new StringBuilder(s.Length);
-        foreach (var r in s.EnumerateRunes())
-        {
-            if (Rune.IsControl(r) || Rune.GetUnicodeCategory(r) == UnicodeCategory.Format)
-            {
-                continue;
-            }
-
-            b.Append(r.ToString());
-        }
-
-        s = b.ToString().Trim();
-        var runes = s.EnumerateRunes().ToList();
-        if (runes.Count > max)
-        {
-            s = string.Concat(runes.Take(max).Select(r => r.ToString())).Trim();
-        }
-
-        return s;
-    }
-
-    /// <summary>
     /// Keeps an album's genres as OMLP music 3.2 says: each cleaned, kept
     /// when 1 to <see cref="MaxGenre"/> characters once cleaned (a longer one
     /// skipped, not cut) and not a repeat of a kept one compared without
@@ -409,7 +389,7 @@ public static partial class Music
                 break;
             }
 
-            var g = CleanText(raw, int.MaxValue);
+            var g = CleanName(raw, int.MaxValue);
             var n = g.EnumerateRunes().Count();
             if (n >= 1 && n <= MaxGenre && !out_.Any(k => string.Equals(k, g, StringComparison.OrdinalIgnoreCase)))
             {
@@ -546,7 +526,7 @@ public static partial class Music
                 }
             }
 
-            artistNames = CleanText(JsonMembers.AsString(t["artistNames"]) ?? "", MaxArtistNames);
+            artistNames = CleanName(JsonMembers.AsString(t["artistNames"]) ?? "", MaxArtistNames);
         }
 
         var title = new MusicTitle { Key = key, Kind = k.Kind, Library = library, Name = d.Name, Artists = artists, ArtistNames = artistNames };
@@ -610,7 +590,7 @@ public static partial class Music
 
         if (k.Local && k.Kind != "track")
         {
-            title = title with { Image = BoolOf(t["image"]) };
+            title = title with { Image = BoolOf(t["image"]), ImageRevision = d.ImageRevision };
         }
 
         var ids = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -711,7 +691,7 @@ public static partial class Music
             }
         }
 
-        var lyrics = JsonMembers.AsString(o["lyrics"]);
+        var lyrics = JsonMembers.AsString(o["lyrics"]) is "plain" or "synced" ? JsonMembers.AsString(o["lyrics"])! : "";
         return new MusicCopy
         {
             Id = id,
@@ -725,7 +705,8 @@ public static partial class Music
             BitDepth = (int)(IntOf(o["bitDepth"], 8, 32) ?? 0),
             Channels = (int)(IntOf(o["channels"], 1, 64) ?? 0),
             ReplayGain = gain,
-            Lyrics = lyrics is "plain" or "synced" ? lyrics : "",
+            Lyrics = lyrics,
+            LyricsRevision = lyrics.Length > 0 && JsonMembers.AsString(o["lyricsRevision"]) is { } lr && Playback.Id(lr) ? lr : "",
         };
     }
 

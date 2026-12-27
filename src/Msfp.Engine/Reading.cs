@@ -14,6 +14,11 @@ public sealed partial class MsfpEngine
     internal const int MostPeerTitles = 1_000_000;
     private const int MaxGoneKey = 256;
 
+    // How many keys of a reading of changes are held in memory until its last
+    // page; past them, the whole list is read instead, which a store keeps
+    // apart (IReadingTx).
+    private const int MaxHeldChanges = 50_000;
+
     // How long a reading may take (OMLP listing 3.2: 5 minutes); the
     // longest a page is waited for when the peer asks to wait.
     private static readonly TimeSpan ReadingTime = TimeSpan.FromMinutes(5);
@@ -299,8 +304,7 @@ public sealed partial class MsfpEngine
                 continue;
             }
 
-            var n = CleanName(JsonMembers.AsString(l["name"]) ?? "", "");
-            libs.Add(new WantedLibrary { Id = id, Name = n.Length > 0 ? n : "?" });
+            libs.Add(new WantedLibrary { Id = id, Name = CleanLibrary(JsonMembers.AsString(l["name"])) });
         }
 
         var limits = ReadLimits(ans["limits"], On(p, Versions.PartMusic));
@@ -515,10 +519,11 @@ public sealed partial class MsfpEngine
     // (OMLP listing 3.2): only what changed since the last reading, when
     // the peer gives changes and the libraries are the same, and the last
     // whole reading isn't a day old; the whole list otherwise, after which
-    // titles not seen are dropped. A reading that fails keeps what was kept
-    // before it: a whole list is staged in the store page by page
-    // (IReadingTx), or held in memory without it, until its last page. A
-    // peer's titles kept stay within MsfpConfig.MaxPeerTitles.
+    // titles not seen are dropped. A reading that fails changes nothing of what
+    // was kept before it: a whole list is staged in the store page by page
+    // (IReadingTx), or held in memory without it, until its last page; changes
+    // are held in memory, and a reading of too many becomes one of the whole
+    // list. A peer's titles kept stay within MsfpConfig.MaxPeerTitles.
     private async Task<int> ReadCatalogAsync(string id, bool background, CancellationToken ct)
     {
         var l = ReadingLock(id);
@@ -645,7 +650,7 @@ public sealed partial class MsfpEngine
         return new MsfpException(MsfpError.Unreachable, $"more than {_cfg.MaxPeerTitles} titles") { Failure = ReadFailure.NotUnderstood };
     }
 
-    // The over-the-bound refusal of a page's Update, which undoes it.
+    // The over-the-bound refusal of an Update of changes, which undoes it.
     private sealed class OverBound : Exception;
 
     // The pages of a reading, kept as ReadTitlesAsync says.
@@ -654,7 +659,10 @@ public sealed partial class MsfpEngine
     {
         var id = p.Id;
         long seq = 0;
-        var whole = new List<Title>(); // a whole list's titles, without staging, kept once read to its end
+        // The titles kept once the reading is read to its end: of changes, or
+        // of a whole list without staging; and the keys then dropped.
+        var held = new List<Title>();
+        var gone = new List<string>();
         var staged = false;
         var first = true;
         var changes = false;
@@ -715,7 +723,6 @@ public sealed partial class MsfpEngine
                 }
             }
 
-            var gone = new List<string>();
             if (changes)
             {
                 foreach (var raw in ans.Gone ?? [])
@@ -738,11 +745,20 @@ public sealed partial class MsfpEngine
             // A whole list is kept only once read to its end: until then the
             // previous one stays, and a reading that fails halfway leaves
             // nothing of its pages (OMLP listing 3.2).
-            if (!changes && !staging)
+            if (changes && since > 0 && held.Count + page.Count + gone.Count > MaxHeldChanges)
             {
-                whole.AddRange(page);
+                // More than is worth holding: the whole list instead.
+                held.Clear();
+                gone.Clear();
+                (kept, since, after, first, changes) = (0, 0, "", true, false);
+                continue;
             }
-            else if (!changes)
+
+            if (changes || !staging)
+            {
+                held.AddRange(page);
+            }
+            else
             {
                 var drop = !staged;
                 await _store.UpdateAsync(async tx =>
@@ -759,66 +775,70 @@ public sealed partial class MsfpEngine
                 staged = true;
                 onStaged();
             }
-            else
-            {
-                // A page that would take what is kept past the bound isn't
-                // kept: its Update is undone.
-                try
-                {
-                    await _store.UpdateAsync(async tx =>
-                    {
-                        if (page.Count > 0)
-                        {
-                            await tx.PutPeerTitlesAsync(id, reading, page).ConfigureAwait(false);
-                        }
 
+            // Only an absent next ends the reading: another that doesn't go on
+            // fails it, as an answer cut short would (OMLP listing 3.1).
+            try
+            {
+                if (!CatalogRules.AskOn(after, ans.Next))
+                {
+                    break;
+                }
+            }
+            catch (ProtocolException e)
+            {
+                throw new MsfpException(MsfpError.Unreachable, e.Message, e) { Failure = ReadFailure.NotUnderstood };
+            }
+
+            after = ans.Next!;
+        }
+
+        try
+        {
+            await _store.UpdateAsync(async tx =>
+            {
+                var q = await tx.PeerAsync(id).ConfigureAwait(false) ?? throw new MsfpException(MsfpError.NotFound);
+                if (!changes && staging)
+                {
+                    // A whole list of no page staged is an empty one.
+                    await ((IReadingTx)tx).CommitReadingAsync(id, reading).ConfigureAwait(false);
+                }
+                else
+                {
+                    foreach (var chunk in held.Chunk(TitlesPage))
+                    {
+                        await tx.PutPeerTitlesAsync(id, reading, chunk).ConfigureAwait(false);
+                    }
+
+                    if (!changes)
+                    {
+                        await tx.EndReadingAsync(id, reading).ConfigureAwait(false);
+                    }
+                    else
+                    {
                         if (gone.Count > 0)
                         {
                             await tx.DropPeerTitlesAsync(id, gone).ConfigureAwait(false);
                         }
 
-                        if (tx is IReadingTx rt && page.Count > 0 &&
-                            await rt.CountPeerTitlesAsync(id).ConfigureAwait(false) > _cfg.MaxPeerTitles)
+                        // Changes that would take what is kept past the bound
+                        // aren't kept: this Update is undone.
+                        if (tx is IReadingTx rt && held.Count > 0 && await rt.CountPeerTitlesAsync(id).ConfigureAwait(false) > _cfg.MaxPeerTitles)
                         {
                             throw new OverBound();
                         }
-                    }, ct).ConfigureAwait(false);
+                    }
                 }
-                catch (OverBound)
-                {
-                    throw await TooManyAsync(id).ConfigureAwait(false);
-                }
-            }
 
-            if (string.IsNullOrEmpty(ans.Next) || string.CompareOrdinal(ans.Next, after) <= 0)
-            {
-                break;
-            }
-
-            after = ans.Next;
+                q.CatalogRead = new CatalogRead { Seq = seq, Wants = libs.Count > 0 ? [.. libs] : null };
+                await tx.PutPeerAsync(q).ConfigureAwait(false);
+            }, ct).ConfigureAwait(false);
+        }
+        catch (OverBound)
+        {
+            throw await TooManyAsync(id).ConfigureAwait(false);
         }
 
-        await _store.UpdateAsync(async tx =>
-        {
-            var q = await tx.PeerAsync(id).ConfigureAwait(false) ?? throw new MsfpException(MsfpError.NotFound);
-            if (!changes && staging)
-            {
-                // A whole list of no page staged is an empty one.
-                await ((IReadingTx)tx).CommitReadingAsync(id, reading).ConfigureAwait(false);
-            }
-            else if (!changes)
-            {
-                foreach (var chunk in whole.Chunk(TitlesPage))
-                {
-                    await tx.PutPeerTitlesAsync(id, reading, chunk).ConfigureAwait(false);
-                }
-
-                await tx.EndReadingAsync(id, reading).ConfigureAwait(false);
-            }
-
-            q.CatalogRead = new CatalogRead { Seq = seq, Wants = libs.Count > 0 ? [.. libs] : null };
-            await tx.PutPeerAsync(q).ConfigureAwait(false);
-        }, ct).ConfigureAwait(false);
         if (!changes)
         {
             WholeRead(id, Now());
@@ -870,6 +890,7 @@ public sealed partial class MsfpEngine
                 Name = v.Description?.Name is { Length: > 0 } name ? name : null,
                 Year = v.Description?.Year ?? 0,
                 Image = v.Description?.Image ?? false,
+                ImageRevision = v.Description?.ImageRevision is { Length: > 0 } rev ? rev : null,
             };
         }
 
@@ -894,7 +915,7 @@ public sealed partial class MsfpEngine
                 Album = m.Album.Length > 0 ? m.Album : null,
                 Disc = m.Disc, Number = m.Number,
                 Copies = m.Copies.Count > 0 ? [.. m.Copies] : null,
-                Image = m.Image == true,
+                Image = m.Image == true, ImageRevision = m.ImageRevision.Length > 0 ? m.ImageRevision : null,
                 Ids = m.Ids.Count > 0 ? new Dictionary<string, string>(m.Ids) : null,
             };
         }
