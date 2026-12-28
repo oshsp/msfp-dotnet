@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased: OMLP's rules of 2026-12-26
+## v0.15.0-preview (2026-12-28): OMLP's rules of 2026-12-26
 
-Names as in msfp-go's Unreleased.
+Names as in msfp-go v0.17.0.
 
 ### Added
 - A play carries a `requestId` (OMLP playing 2.3). A server remembers
